@@ -113,6 +113,10 @@ describe("typography", () => {
         expect(urls.length).toBeGreaterThan(0);
         for (const u of urls) expect(u, u).toMatch(/^\.\.\/node_modules\/@fontsource-variable\/atkinson-hyperlegible-next\//);
     });
+    it("has a metric-matched fallback so the font swap causes no layout shift", () => {
+        expect(css).toMatch(/font-family:\s*"Atkinson Fallback"[\s\S]*?size-adjust:[\s\S]*?ascent-override:[\s\S]*?descent-override:/);
+        expect(css).toMatch(/--font-sans:\s*"Atkinson Hyperlegible Next Variable",\s*"Atkinson Fallback"/);
+    });
     it("loads no fonts or styles from a third-party host", () => {
         for (const f of files) expect(read(f), rel(f)).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
         expect(read(path.join(ROOT, "index.html"))).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
