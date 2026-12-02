@@ -106,7 +106,7 @@ export function Dialog({
             ref={ref}
             className={cls}
             aria-labelledby={labelledBy}
-            closedby={lightDismiss ? "any" : dismissible ? "closerequest" : "none"}
+            {...{ closedby: lightDismiss ? "any" : dismissible ? "closerequest" : "none" }}
             {...rest}
         >
             {children}

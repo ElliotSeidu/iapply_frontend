@@ -21,7 +21,10 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
         const m = menuRef.current;
         if (!m) return;
         if (supportsPopover) m.hidePopover?.();
-        else m.removeAttribute("data-open");
+        else {
+            m.removeAttribute("data-open");
+            m.style.display = "none";
+        }
     }, []);
 
     const place = useCallback(() => {
@@ -44,6 +47,26 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
         m.style.left = `${left}px`;
         m.style.top = `${top}px`;
     }, [align]);
+
+    // Fallback for browsers without the Popover API: open on click, close on outside press / Escape.
+    const openFallback = useCallback(() => {
+        const m = menuRef.current;
+        if (!m) return;
+        m.setAttribute("data-open", "true");
+        m.style.display = "block";
+        place();
+        m.querySelector('[role^="menuitem"]')?.focus();
+        const off = (e) => {
+            if (e.type === "keydown" && e.key !== "Escape") return;
+            if (e.type === "pointerdown" && (m.contains(e.target) || triggerRef.current?.contains(e.target))) return;
+            close();
+            document.removeEventListener("pointerdown", off, true);
+            document.removeEventListener("keydown", off, true);
+        };
+        document.addEventListener("pointerdown", off, true);
+        document.addEventListener("keydown", off, true);
+    }, [place, close]);
+
 
     useEffect(() => {
         const m = menuRef.current;
@@ -76,15 +99,10 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
 
     const triggerProps = {
         ref: triggerRef,
-        popovertarget: id,
+        popoverTarget: id,
         "aria-haspopup": "menu",
         style: { anchorName },
-        onClick: !supportsPopover
-            ? () => {
-                  menuRef.current?.setAttribute("data-open", "true");
-                  place();
-              }
-            : undefined,
+        onClick: !supportsPopover ? openFallback : undefined,
     };
 
     return (
@@ -97,9 +115,9 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
                 role="menu"
                 aria-label={label}
                 data-anchored=""
+                style={!supportsPopover ? { display: "none", "--anchor": anchorName } : { "--anchor": anchorName }}
                 data-align={align === "end" ? "end" : "start"}
                 className={`menu ${className}`}
-                style={{ "--anchor": anchorName }}
                 onKeyDown={onKeyDown}
             >
                 {typeof children === "function" ? children({ close }) : children}

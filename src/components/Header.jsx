@@ -30,7 +30,7 @@ export const NAV_ITEMS = [
 
 function SearchField({ value, onChange, id, autoFocus }) {
     return (
-        <search className="relative block w-full">
+        <div role="search" className="relative block w-full">
             <label htmlFor={id} className="sr-only">
                 Search applications
             </label>
@@ -44,7 +44,7 @@ function SearchField({ value, onChange, id, autoFocus }) {
                 value={value}
                 autoFocus={autoFocus}
                 onChange={(e) => onChange(e.target.value)}
-                placeholder="Search companies, roles, status…"
+                placeholder="Search applications, companies…"
                 autoComplete="off"
                 enterKeyHint="search"
                 className="w-full min-h-11 ps-10 pe-10 text-base bg-surface-container-low border border-outline-variant rounded-full text-on-surface placeholder:text-on-surface-variant/80 [&::-webkit-search-cancel-button]:hidden"
@@ -59,11 +59,12 @@ function SearchField({ value, onChange, id, autoFocus }) {
                     <X className="w-4 h-4" aria-hidden="true" />
                 </button>
             )}
-        </search>
+        </div>
     );
 }
 
 export const Header = ({
+    onWarmView,
     activeTab,
     setActiveTab,
     user,
@@ -260,6 +261,8 @@ export const Header = ({
                                 key={item.id}
                                 to={`/${item.id}`}
                                 viewTransition
+                                onPointerEnter={() => onWarmView?.(item.id)}
+                                onFocus={() => onWarmView?.(item.id)}
                                 className="relative flex items-center min-h-12 text-sm font-semibold text-on-surface-variant hover:text-accent aria-[current=page]:text-accent aria-[current=page]:after:content-[''] aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-accent aria-[current=page]:after:rounded-full"
                             >
                                 {item.label}

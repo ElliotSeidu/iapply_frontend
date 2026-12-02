@@ -133,7 +133,7 @@ describe("Logout cleanup and post-logout fetch race safety", () => {
 
         // Trigger Sign Out via profile menu + LogoutConfirmModal
         fireEvent.click(screen.getByText("AR"));
-        fireEvent.click(screen.getByRole("button", { name: /sign out/i }));
+        fireEvent.click(screen.getByRole("menuitem", { name: /sign out/i }));
         expect(
             await screen.findByText("Sign out of iApply?")
         ).toBeInTheDocument();

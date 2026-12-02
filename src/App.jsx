@@ -44,6 +44,8 @@ const ApplicationsView = React.lazy(() => loaders.applications().then((m) => ({ 
 const AnalyticsView = React.lazy(() => loaders.analytics().then((m) => ({ default: m.AnalyticsView })));
 const SettingsView = React.lazy(() => loaders.settings().then((m) => ({ default: m.SettingsView })));
 
+export const warmView = (id) => loaders[id]?.();
+
 const PAGE_TITLES = {
     dashboard: "Dashboard",
     board: "Board",
@@ -148,7 +150,9 @@ function AppShell() {
     // Warm the lazy view chunks once the app is idle so tab switches never show a blank.
     useEffect(() => {
         if (!isAuthenticated) return undefined;
-        const warm = () => Object.values(loaders).forEach((load) => load());
+        // Analytics (charts) is the heavy chunk: it is fetched on nav intent instead (see warmView).
+        const warm = () =>
+            ["dashboard", "board", "applications", "settings"].forEach((id) => loaders[id]());
         const id = window.requestIdleCallback ? window.requestIdleCallback(warm) : setTimeout(warm, 1500);
         return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
     }, [isAuthenticated]);
@@ -210,6 +214,7 @@ function AppShell() {
                 Skip to main content
             </a>
             <Header
+                onWarmView={warmView}
                 activeTab={activeTab}
                 setActiveTab={go}
                 user={user}
@@ -343,7 +348,14 @@ function AppShell() {
                 <>
                     <nav aria-label="Primary" className="bottom-nav">
                         {MOBILE_NAV.map(([id, Icon, label]) => (
-                            <NavLink key={id} to={`/${id}`} viewTransition>
+                            <NavLink
+                                key={id}
+                                to={`/${id}`}
+                                viewTransition
+                                onPointerEnter={() => warmView(id)}
+                                onTouchStart={() => warmView(id)}
+                                onFocus={() => warmView(id)}
+                            >
                                 <Icon className="w-5 h-5" aria-hidden="true" />
                                 <span>{label}</span>
                             </NavLink>
