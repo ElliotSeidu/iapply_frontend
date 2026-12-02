@@ -419,9 +419,9 @@ export const ApplicationModal = ({
 
     return (
         <Dialog open={isOpen} onClose={onClose} labelledBy="app-modal-title" size="lg">
-            <div className="bg-linear-to-r from-[#6d28d9] via-[#5b21b6] to-[#4c1d95] ps-5 pe-3 py-3.5 text-white relative shrink-0">
+            <div className="bg-primary text-on-primary ps-5 pe-3 py-3.5 relative shrink-0">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-white/20 text-white grid place-items-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-black/20 grid place-items-center shrink-0">
                         {applicationToEdit ? (
                             isEditing ? <Pencil className="w-4 h-4" aria-hidden="true" /> : <Briefcase className="w-4 h-4" aria-hidden="true" />
                         ) : (
@@ -429,12 +429,12 @@ export const ApplicationModal = ({
                         )}
                     </div>
                     <div className="min-w-0 flex-1">
-                        <h1 id="app-modal-title" className="text-base font-bold leading-tight text-white truncate">
+                        <h1 id="app-modal-title" className="text-base font-bold leading-tight truncate">
                             {applicationToEdit
                                 ? isEditing ? "Edit Application" : applicationToEdit.company_name
                                 : "Add New Application"}
                         </h1>
-                        <p className="text-sm text-white/85 truncate">
+                        <p className="text-sm truncate">
                             {applicationToEdit
                                 ? isEditing ? "Update your application details" : applicationToEdit.role_title
                                 : "Track a new job opportunity"}
@@ -443,7 +443,7 @@ export const ApplicationModal = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="grid place-items-center w-11 h-11 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+                        className="grid place-items-center w-11 h-11 rounded-full hover:bg-black/15 transition-colors shrink-0"
                         aria-label="Close"
                     >
                         <X className="w-5 h-5" aria-hidden="true" />

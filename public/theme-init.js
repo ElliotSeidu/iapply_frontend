@@ -6,7 +6,7 @@
         if (v !== "light" && v !== "dark") return;
         var m = document.querySelector('meta[name="color-scheme"]');
         if (m) m.setAttribute("content", v);
-        var c = v === "dark" ? "#0d0c12" : "#fbfaff";
+        var c = v === "dark" ? "#040406" : "#fafafd";
         document.querySelectorAll('meta[name="theme-color"]').forEach(function (t) {
             t.setAttribute("content", c);
             t.removeAttribute("media");

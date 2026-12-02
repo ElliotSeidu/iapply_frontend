@@ -75,44 +75,27 @@ function Req({ met, label }) {
 }
 
 // ─── Brand panel (left side on wider modal) ───────────────────────────────────
-// Fixed dark palette — not theme-reactive, same reasoning as the landing hero:
-// this should look identically dramatic in light and dark mode rather than
-// washing out when semantic tokens (bg-primary etc.) flip to pastel values.
+// Flat solid brand surface: --primary fill with --on-primary text (AA in both themes).
 function BrandPanel() {
     return (
-        <div className="hidden sm:flex flex-col justify-between relative overflow-hidden p-8 w-56 shrink-0 rounded-l-2xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#2b0a4d] via-[#4c1d95] to-[#1a0533]" />
-            <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#c084fc] opacity-25 blur-3xl mix-blend-screen pointer-events-none" />
-            <div className="absolute -bottom-12 -left-10 w-36 h-36 rounded-full bg-[#22d3ee] opacity-15 blur-3xl mix-blend-screen pointer-events-none" />
-            <div
-                className="absolute inset-0 opacity-[0.06] pointer-events-none"
-                style={{
-                    backgroundImage:
-                        "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-                    backgroundSize: "28px 28px",
-                }}
-            />
-
-            <div className="relative z-10">
+        <div className="hidden sm:flex flex-col justify-between p-8 w-56 shrink-0 bg-primary text-on-primary">
+            <div>
                 <div className="flex items-center gap-2 mb-6">
-                    <ShieldCheck className="w-6 h-6 text-[#c084fc]" />
-                    <span className="font-display italic text-2xl font-bold text-white drop-shadow-sm">
-                        iApply
-                    </span>
+                    <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+                    <span className="font-display text-2xl font-extrabold">iApply</span>
                 </div>
-                <p className="text-xs text-white/80 leading-relaxed">
-                    Your personal job search command centre. Track every
-                    application, interview, and offer — privately.
+                <p className="text-sm leading-relaxed">
+                    A free place to keep track of every application, interview and offer.
                 </p>
             </div>
-            <div className="relative z-10 space-y-3 text-xs text-white/80">
-                {["100% private", "Email verified", "Free forever"].map((t) => (
-                    <div key={t} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#c084fc]" />
+            <ul className="space-y-3 text-sm">
+                {["Private to your account", "Email-verified sign-up", "Free to use"].map((t) => (
+                    <li key={t} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                         {t}
-                    </div>
+                    </li>
                 ))}
-            </div>
+            </ul>
         </div>
     );
 }
@@ -373,27 +356,23 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
 
                 {/* Main panel */}
                 <div className="flex flex-col flex-1 min-w-0 min-h-0">
-                    {/* Mobile-only header strip — same fixed dark palette as BrandPanel/hero */}
-                    <div className="sm:hidden relative overflow-hidden px-5 py-4 shrink-0">
-                        <div className="absolute inset-0 bg-gradient-to-br from-[#2b0a4d] via-[#4c1d95] to-[#1a0533]" />
-                        <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#c084fc] opacity-25 blur-3xl mix-blend-screen pointer-events-none" />
-
+                    {/* Mobile-only header strip */}
+                    <div className="sm:hidden relative px-5 py-4 shrink-0 bg-primary text-on-primary">
                         {!hideClose && (
                             <button
+                                type="button"
                                 onClick={onClose}
-                                className="absolute top-1 inset-e-1 z-10 grid place-items-center w-11 h-11 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                                className="absolute top-1 inset-e-1 z-10 grid place-items-center w-11 h-11 rounded-full hover:bg-black/15 transition-colors"
                                 aria-label="Close"
                             >
                                 <X className="w-4 h-4" aria-hidden="true" />
                             </button>
                         )}
-                        <div className="relative z-10 flex items-center gap-2">
-                            <ShieldCheck className="w-5 h-5 text-[#c084fc]" />
-                            <span className="font-display italic text-xl font-bold text-white drop-shadow-sm">
-                                iApply
-                            </span>
+                        <div className="flex items-center gap-2">
+                            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                            <span className="font-display text-xl font-extrabold">iApply</span>
                         </div>
-                        <p className="relative z-10 text-xs text-white/80 mt-0.5">
+                        <p className="text-sm mt-0.5">
                             {mode === "login"
                                 ? "Sign in to your pipeline"
                                 : "Create your free account"}

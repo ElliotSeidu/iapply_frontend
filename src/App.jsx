@@ -45,7 +45,7 @@ const ApplicationsView = React.lazy(() => loaders.applications().then((m) => ({ 
 const AnalyticsView = React.lazy(() => loaders.analytics().then((m) => ({ default: m.AnalyticsView })));
 const SettingsView = React.lazy(() => loaders.settings().then((m) => ({ default: m.SettingsView })));
 
-export const warmView = (id) => loaders[id]?.();
+const warmView = (id) => loaders[id]?.();
 
 const PAGE_TITLES = {
     dashboard: "Dashboard",
@@ -218,7 +218,7 @@ function AppShell() {
         return (
             <div role="status" aria-live="polite" className="min-h-dvh grid place-items-center bg-surface">
                 <span className="sr-only">Loading iApply…</span>
-                <div className="font-display text-4xl font-extrabold text-accent animate-pulse-subtle" aria-hidden="true">
+                <div className="font-display text-4xl font-extrabold text-accent" aria-hidden="true">
                     iApply
                 </div>
             </div>

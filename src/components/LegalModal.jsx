@@ -21,26 +21,26 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
     return (
         <Dialog open={isOpen} onClose={onClose} labelledBy="legal-title" size="lg" lightDismiss>
             <div className="flex flex-col flex-1 min-h-0">
-                {/* Header — consistent rich brand purple in both light and dark mode */}
-                <div className="bg-gradient-to-r from-[#6d28d9] via-[#5b21b6] to-[#4c1d95] px-6 py-5 text-white relative shrink-0">
+                {/* Header: flat brand surface */}
+                <div className="bg-primary text-on-primary px-6 py-5 relative shrink-0">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="absolute top-2 inset-e-2 grid place-items-center w-11 h-11 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-colors"
+                        className="absolute top-2 inset-e-2 grid place-items-center w-11 h-11 rounded-full hover:bg-black/15 transition-colors"
                         aria-label="Close"
                     >
                         <X className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <div className="flex items-center gap-2 mb-1">
-                        <ShieldCheck className="w-6 h-6 text-[#c084fc]" />
-                        <h1 id="legal-title" className="font-display text-2xl font-extrabold text-white">
+                        <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+                        <h1 id="legal-title" className="font-display text-2xl font-extrabold">
                             iApply
                         </h1>
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/20 text-white font-semibold">
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/20 font-semibold">
                             Legal &amp; Trust Center
                         </span>
                     </div>
-                    <p className="text-xs text-white/90">
+                    <p className="text-sm">
                         Transparency and privacy: how we protect your career
                         data.
                     </p>

@@ -11,7 +11,6 @@ import { jwtDecode } from "jwt-decode";
 import {
     API_BASE_URL,
     fetchMe,
-    getErrorMessage,
     googleLoginRequest,
     loginRequest,
     logoutRequest,
@@ -161,4 +160,3 @@ export function useAuth() {
     return ctx;
 }
 
-export { getErrorMessage };

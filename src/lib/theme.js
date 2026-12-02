@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 const KEY = "iapply_theme";
-const COLORS = { light: "#fbfaff", dark: "#0d0c12" };
+const COLORS = { light: "#fafafd", dark: "#040406" };
 const listeners = new Set();
 
 export function readStoredTheme() {
@@ -18,17 +18,13 @@ const mq = () =>
         ? window.matchMedia("(prefers-color-scheme: dark)")
         : null;
 
-export function systemScheme() {
+function systemScheme() {
     return mq()?.matches ? "dark" : "light";
-}
-
-export function resolveScheme(pref = readStoredTheme()) {
-    return pref ?? systemScheme();
 }
 
 /** Reflect the preference in <meta name="color-scheme"> (mapped to CSS color-scheme)
  *  and in the theme-color metas used by the installed PWA / mobile browser UI. */
-export function applyTheme(pref) {
+function applyTheme(pref) {
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.setAttribute("content", pref ?? "light dark");
     const metas = document.querySelectorAll('meta[name="theme-color"]');
@@ -44,7 +40,7 @@ export function applyTheme(pref) {
     });
 }
 
-export function storeTheme(pref) {
+function storeTheme(pref) {
     try {
         if (pref) localStorage.setItem(KEY, pref);
         else localStorage.removeItem(KEY);

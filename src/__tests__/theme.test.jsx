@@ -16,8 +16,8 @@ describe("theme preference (system default + persisted override)", () => {
         localStorage.clear();
         document.head.innerHTML =
             '<meta name="color-scheme" content="light dark">' +
-            '<meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">' +
-            '<meta name="theme-color" content="#0d0c12" media="(prefers-color-scheme: dark)">';
+            '<meta name="theme-color" content="#fafafd" media="(prefers-color-scheme: light)">' +
+            '<meta name="theme-color" content="#040406" media="(prefers-color-scheme: dark)">';
     });
     afterEach(() => vi.restoreAllMocks());
 
@@ -38,7 +38,7 @@ describe("theme preference (system default + persisted override)", () => {
         expect(readStoredTheme()).toBe("dark");
         expect(document.querySelector('meta[name="color-scheme"]').content).toBe("dark");
         const colors = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content);
-        expect(colors).toEqual(["#0d0c12", "#0d0c12"]);
+        expect(colors).toEqual(["#040406", "#040406"]);
     });
 
     it("restores the persisted override on a fresh mount", () => {

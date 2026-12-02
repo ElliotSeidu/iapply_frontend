@@ -26,28 +26,46 @@
 
 @layer base {
     :root {
-        /* Brand: violet (fill) + accent (text-safe violet), teal, amber, green, red */
-        --primary: light-dark(oklch(48% 0.23 293), oklch(54% 0.23 293));
-        --primary-hover: light-dark(oklch(42% 0.22 293), oklch(60% 0.22 293));
-        --on-primary: oklch(100% 0 0);
-        --accent: light-dark(oklch(46% 0.23 293), oklch(78% 0.13 295));
-        --primary-container: light-dark(oklch(93.5% 0.04 295), oklch(29% 0.12 293));
-        --on-primary-container: light-dark(oklch(30% 0.13 293), oklch(93% 0.04 295));
-        --primary-fixed: light-dark(oklch(88% 0.07 295), oklch(38% 0.15 293));
-        --on-primary-fixed-variant: light-dark(oklch(30% 0.13 293), oklch(96% 0.02 295));
-        --inverse-primary: light-dark(oklch(78% 0.13 295), oklch(62% 0.2 293));
+        /* ── Brand purple: ONE token per theme ─────────────────────────────────
+         * --brand is the only purple value in the system. Every other purple
+         * (hover, tint, text, selection) is derived from it with color-mix().
+         *   --brand       fills, borders, icons, focus (white text passes AA on it)
+         *   --on-brand    text/icons placed on a --brand fill
+         *   --brand-text  brand-hued TEXT on page surfaces. Same as --brand in the
+         *                 light theme; mixed with white in the dark theme because the
+         *                 raw brand is only ~4:1 against near-black, below AA for text. */
+        --brand: light-dark(oklch(48% 0.23 293), oklch(55% 0.23 293));
+        --on-brand: oklch(100% 0 0);
+        --brand-hover: color-mix(in oklab, var(--brand), black 14%);
+        --brand-text: light-dark(var(--brand), color-mix(in oklab, var(--brand) 55%, white));
+        --brand-container: color-mix(in oklab, var(--brand) 14%, var(--surface-container-lowest));
+        --on-brand-container: light-dark(
+            color-mix(in oklab, var(--brand) 60%, black),
+            color-mix(in oklab, var(--brand) 35%, white)
+        );
+        --brand-fixed: color-mix(in oklab, var(--brand) 28%, var(--surface));
 
-        /* Surfaces: page < card. Dark theme stays near-black. */
-        --surface: light-dark(oklch(98.6% 0.005 295), oklch(11% 0.01 295));
-        --surface-container-lowest: light-dark(oklch(100% 0 0), oklch(14.5% 0.014 295));
-        --surface-container-low: light-dark(oklch(97% 0.009 295), oklch(17% 0.016 295));
-        --surface-container: light-dark(oklch(94.5% 0.014 295), oklch(20.5% 0.02 295));
-        --surface-container-high: light-dark(oklch(91.5% 0.02 295), oklch(24.5% 0.024 295));
-        --surface-container-highest: light-dark(oklch(88% 0.026 295), oklch(28.5% 0.028 295));
-        --on-surface: light-dark(oklch(21% 0.03 290), oklch(96% 0.01 295));
-        --on-surface-variant: light-dark(oklch(41% 0.035 290), oklch(77% 0.03 295));
-        --outline: light-dark(oklch(52% 0.035 290), oklch(63% 0.04 295));
-        --outline-variant: light-dark(oklch(88% 0.02 295), oklch(30% 0.025 295));
+        /* Legacy names used by the utility classes (aliases of the brand tokens) */
+        --primary: var(--brand);
+        --primary-hover: var(--brand-hover);
+        --on-primary: var(--on-brand);
+        --accent: var(--brand-text);
+        --primary-container: var(--brand-container);
+        --on-primary-container: var(--on-brand-container);
+        --primary-fixed: var(--brand-fixed);
+        --on-primary-fixed-variant: var(--on-brand-container);
+
+        /* Surfaces: page < card. Near-neutral; chroma <= 0.017 so they never read as purple. */
+        --surface: light-dark(oklch(98.6% 0.004 293), oklch(11% 0.008 293));
+        --surface-container-lowest: light-dark(oklch(100% 0 0), oklch(14.5% 0.01 293));
+        --surface-container-low: light-dark(oklch(97% 0.005 293), oklch(17% 0.011 293));
+        --surface-container: light-dark(oklch(94.5% 0.007 293), oklch(20.5% 0.013 293));
+        --surface-container-high: light-dark(oklch(91.5% 0.01 293), oklch(24.5% 0.015 293));
+        --surface-container-highest: light-dark(oklch(88% 0.013 293), oklch(28.5% 0.017 293));
+        --on-surface: light-dark(oklch(21% 0.015 293), oklch(96% 0.005 293));
+        --on-surface-variant: light-dark(oklch(41% 0.02 293), oklch(77% 0.015 293));
+        --outline: light-dark(oklch(52% 0.02 293), oklch(63% 0.02 293));
+        --outline-variant: light-dark(oklch(88% 0.01 293), oklch(30% 0.014 293));
 
         /* Status / semantic. Base tokens are text-safe on surfaces. */
         --secondary: light-dark(oklch(46% 0.09 190), oklch(82% 0.13 185));
@@ -70,14 +88,14 @@
         --on-success-container: light-dark(oklch(32% 0.08 150), oklch(90% 0.08 150));
 
         /* Focus ring */
-        --focus: light-dark(oklch(48% 0.23 293), oklch(78% 0.14 295));
+        --focus: var(--brand-text);
 
         /* Elevation */
-        --shadow-color: light-dark(oklch(30% 0.05 290 / 0.14), oklch(0% 0 0 / 0.55));
+        --shadow-color: light-dark(oklch(20% 0 0 / 0.14), oklch(0% 0 0 / 0.55));
         --elev-1: 0 1px 2px var(--shadow-color);
         --elev-2: 0 4px 14px -4px var(--shadow-color);
         --elev-3: 0 18px 40px -12px var(--shadow-color);
-        --scrim: oklch(8% 0.02 290 / 0.55);
+        --scrim: oklch(8% 0 0 / 0.6);
 
         /* Motion */
         --dur-fast: 120ms;
@@ -152,7 +170,7 @@
     --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 
     /* Fluid type scale (rem-based so it honours the user's text size) */
-    --text-display: clamp(2.25rem, 1.3rem + 4.2vw, 4rem);
+    --text-display: clamp(2.25rem, 1.3rem + 3.4vw, 3.5rem);
     --text-display--line-height: 1.04;
     --text-headline: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
     --text-headline--line-height: 1.15;
@@ -167,7 +185,6 @@
     --color-on-primary-container: var(--on-primary-container);
     --color-primary-fixed: var(--primary-fixed);
     --color-on-primary-fixed-variant: var(--on-primary-fixed-variant);
-    --color-inverse-primary: var(--inverse-primary);
 
     --color-surface: var(--surface);
     --color-surface-container-lowest: var(--surface-container-lowest);
@@ -352,20 +369,14 @@
         line-height: 1.4;
     }
 
-    /* Skeleton loading */
+    /* Skeleton loading: flat block, opacity pulse only */
     .skeleton {
-        background: linear-gradient(
-            90deg,
-            var(--surface-container) 25%,
-            var(--surface-container-high) 50%,
-            var(--surface-container) 75%
-        );
-        background-size: 200% 100%;
+        background: var(--surface-container);
         border-radius: 0.75rem;
     }
     @media (prefers-reduced-motion: no-preference) {
         .skeleton {
-            animation: shimmer 1.4s linear infinite;
+            animation: skeletonPulse 1.6s ease-in-out infinite;
         }
     }
 
@@ -618,9 +629,7 @@
         grid-auto-columns: 1fr;
         padding-block-end: var(--safe-b);
         padding-inline: max(0.25rem, env(safe-area-inset-left, 0px)) max(0.25rem, env(safe-area-inset-right, 0px));
-        background: color-mix(in oklab, var(--surface-container-lowest) 92%, transparent);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
+        background: var(--surface-container-lowest);
         border-block-start: 1px solid var(--outline-variant);
     }
     .bottom-nav a {
@@ -720,9 +729,9 @@
         translate: 0 0;
     }
 }
-@keyframes shimmer {
-    to {
-        background-position: -200% 0;
+@keyframes skeletonPulse {
+    50% {
+        opacity: 0.55;
     }
 }
 @keyframes shake {
@@ -740,18 +749,6 @@
         translate: 4px 0;
     }
 }
-@keyframes pulseSubtle {
-    0%,
-    100% {
-        opacity: 1;
-        scale: 1;
-    }
-    50% {
-        opacity: 0.8;
-        scale: 1.08;
-    }
-}
-
 .animate-fade-in {
     animation: fadeIn var(--dur-slow) var(--ease-out) both;
 }
@@ -763,9 +760,6 @@
 }
 .animate-shake {
     animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-.animate-pulse-subtle {
-    animation: pulseSubtle 2.5s ease-in-out infinite;
 }
 
 /* View transitions between routes (opt-in per navigation) */

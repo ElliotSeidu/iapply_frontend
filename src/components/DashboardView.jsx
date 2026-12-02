@@ -53,18 +53,17 @@ export const DashboardView = ({
         <div className="space-y-6">
             <section
                 aria-labelledby="welcome-h"
-                className="relative overflow-hidden bg-linear-to-br from-[#6d28d9] via-[#5b21b6] to-[#3b1380] text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xl"
+                className="bg-primary text-on-primary rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
             >
-                <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10 blur-3xl pointer-events-none" aria-hidden="true" />
-                <div className="relative space-y-1.5">
+                <div className="space-y-1.5">
                     <h1 id="welcome-h" className="font-display text-(length:--text-headline) leading-tight font-extrabold tracking-tight">
                         Welcome back{user?.first_name ? `, ${user.first_name}` : ""}
                     </h1>
-                    <p className="text-sm sm:text-base text-white/90">
+                    <p className="text-sm sm:text-base">
                         {analytics?.total_applications ?? 0} total applications · {activeCount} active in your pipeline
                     </p>
                     {needsAttention > 0 && (
-                        <p className="text-sm text-white/90 flex items-center gap-1.5 pt-1">
+                        <p className="text-sm flex items-center gap-1.5 pt-1">
                             <BellRing className="w-4 h-4" aria-hidden="true" />
                             {needsAttention} thing{needsAttention === 1 ? "" : "s"} need{needsAttention === 1 ? "s" : ""} a follow-up
                         </p>
@@ -74,7 +73,7 @@ export const DashboardView = ({
                 <button
                     type="button"
                     onClick={onOpenAddModal}
-                    className="relative btn bg-white text-[#3b1380] hover:bg-white/90 shadow-lg shrink-0"
+                    className="btn bg-on-primary text-primary hover:bg-on-primary/90 shrink-0"
                 >
                     <Plus className="w-4 h-4" aria-hidden="true" /> Add Application
                 </button>

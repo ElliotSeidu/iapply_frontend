@@ -15,20 +15,20 @@ export function getPasswordStrength(password) {
     if (hasNumber) points += 15;
     if (hasSpecialChar) points += 20;
     let label = "Very Weak";
-    let color = "#ba1a1a"; // Red
+    let color = "var(--error)"; // error token
 
     if (points >= 80) {
         label = "Very Strong";
-        color = "#006d3c"; // Green
+        color = "var(--success)"; // success token
     } else if (points >= 60) {
         label = "Strong";
-        color = "#2563eb"; // Blue
+        color = "var(--secondary)"; // secondary (teal) token
     } else if (points >= 40) {
         label = "Medium";
-        color = "#d97706"; // Amber
+        color = "var(--tertiary)"; // tertiary (amber) token
     } else if (points >= 20) {
         label = "Weak";
-        color = "#ea580c"; // Orange
+        color = "var(--tertiary)"; // tertiary (amber) token
     }
     return {
         score: points,

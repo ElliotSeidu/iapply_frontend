@@ -22,7 +22,7 @@ if (
 }
 export const API_BASE_URL = rawBaseUrl;
 
-export const api = axios.create({
+const api = axios.create({
     baseURL: API_BASE_URL,
     timeout: 12000,
     // 12 seconds timeout to prevent pending requests hanging indefinitely
@@ -252,7 +252,7 @@ export async function listApplications() {
     return fetchAllPages("/tracker/applications/");
 }
 
-export async function getApplication(id) {
+async function getApplication(id) {
     const { data } = await api.get(`/tracker/applications/${id}/`);
     return data;
 }

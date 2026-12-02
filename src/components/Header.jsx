@@ -20,7 +20,7 @@ function initials(user) {
     return (a + b).toUpperCase() || user.email[0]?.toUpperCase() || "?";
 }
 
-export const NAV_ITEMS = [
+const NAV_ITEMS = [
     { id: "dashboard", label: "Dashboard" },
     { id: "board", label: "Board" },
     { id: "applications", label: "Applications" },
@@ -90,7 +90,7 @@ export const Header = ({
         "relative grid place-items-center w-11 h-11 rounded-full text-on-surface-variant hover:text-accent hover:bg-surface-container-high transition-colors";
 
     return (
-        <header className="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant">
+        <header className="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant">
             <div className="w-full max-w-[90rem] mx-auto px-4 md:px-10 pt-[env(safe-area-inset-top)]">
                 <div className="flex items-center justify-between min-h-16 gap-3">
                     <div className="flex items-center gap-6 min-w-0">
