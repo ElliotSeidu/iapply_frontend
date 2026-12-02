@@ -17,7 +17,10 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
     const menuRef = useRef(null);
     const triggerRef = useRef(null);
 
+    const fallbackCleanup = useRef(null);
+
     const close = useCallback(() => {
+        fallbackCleanup.current?.();
         const m = menuRef.current;
         if (!m) return;
         if (supportsPopover) m.hidePopover?.();
@@ -56,17 +59,24 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
         m.style.display = "block";
         place();
         m.querySelector('[role^="menuitem"]:not(:disabled)')?.focus();
+        fallbackCleanup.current?.();
         const off = (e) => {
             if (e.type === "keydown" && e.key !== "Escape") return;
             if (e.type === "pointerdown" && (m.contains(e.target) || triggerRef.current?.contains(e.target))) return;
             close();
-            document.removeEventListener("pointerdown", off, true);
-            document.removeEventListener("keydown", off, true);
         };
         document.addEventListener("pointerdown", off, true);
         document.addEventListener("keydown", off, true);
+        fallbackCleanup.current = () => {
+            document.removeEventListener("pointerdown", off, true);
+            document.removeEventListener("keydown", off, true);
+            fallbackCleanup.current = null;
+        };
     }, [place, close]);
 
+
+    // Never leave document listeners behind if the menu unmounts while open.
+    useEffect(() => () => fallbackCleanup.current?.(), []);
 
     useEffect(() => {
         const m = menuRef.current;

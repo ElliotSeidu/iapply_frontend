@@ -37,3 +37,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# tooling caches
+.vite/
+coverage/
