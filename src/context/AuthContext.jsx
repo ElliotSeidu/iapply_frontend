@@ -88,7 +88,7 @@ export function AuthProvider({ children }) {
                         refresh,
                     },
                     {
-                        timeout: 8000,
+                        timeout: 8_000,
                     }
                 );
                 setAccessToken(data.access);
