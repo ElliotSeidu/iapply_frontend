@@ -154,6 +154,17 @@ function AppShell() {
     const [legalModalOpen, setLegalModalOpen] = useState(false);
     const [legalModalTab, setLegalModalTab] = useState("privacy");
     const [announcement, setAnnouncement] = useState("");
+    const [slowBoot, setSlowBoot] = useState(false);
+
+    // A sleeping free-tier API can take about a minute to answer the first request: say so.
+    useEffect(() => {
+        if (!isInitializing) {
+            setSlowBoot(false);
+            return undefined;
+        }
+        const t = setTimeout(() => setSlowBoot(true), 5000);
+        return () => clearTimeout(t);
+    }, [isInitializing]);
 
     useEffect(() => {
         if (!isAuthenticated) {
@@ -224,8 +235,15 @@ function AppShell() {
         return (
             <div role="status" aria-live="polite" className="min-h-dvh grid place-items-center bg-surface">
                 <span className="sr-only">Loading iApply…</span>
-                <div className="font-display text-4xl font-extrabold text-accent" aria-hidden="true">
-                    iApply
+                <div className="text-center px-6">
+                    <div className="font-display text-4xl font-extrabold text-accent" aria-hidden="true">
+                        iApply
+                    </div>
+                    {slowBoot && (
+                        <p className="mt-4 text-sm text-on-surface-variant max-w-xs">
+                            Starting the server. After a quiet period this can take up to a minute.
+                        </p>
+                    )}
                 </div>
             </div>
         );
