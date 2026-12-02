@@ -273,6 +273,26 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
         }
     });
 
+    // Mail a fresh code. The register endpoint replaces any pending code for the email, so this
+    // simply repeats the registration request with the values already entered.
+    const [resendState, setResendState] = useState("idle"); // idle | sending | sent
+    const onResendCode = async () => {
+        if (resendState === "sending") return;
+        setServerError(null);
+        setResendState("sending");
+        try {
+            await registerUser(registerForm.getValues());
+            setVerificationCode("");
+            setResendState("sent");
+            setTimeout(() => setResendState("idle"), 30000);
+        } catch (err) {
+            setResendState("idle");
+            setServerError(
+                getErrorMessage(err, "Could not send a new code. Please try again in a moment.")
+            );
+        }
+    };
+
     const onVerifySubmit = async () => {
         if (!verificationEmail || verifyingRef.current || isVerifying) return;
         verifyingRef.current = true;
@@ -1104,6 +1124,17 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                         ? "Verifying…"
                                         : "Verify & Continue"}
                                 </button>
+                                <button
+                                    type="button"
+                                    onClick={onResendCode}
+                                    disabled={resendState !== "idle" || isVerifying}
+                                    className="btn btn-ghost w-full"
+                                >
+                                    {resendState === "sending" ? "Sending…" : resendState === "sent" ? "New code sent" : "Send a new code"}
+                                </button>
+                                <p role="status" className="sr-only">
+                                    {resendState === "sent" ? "A new code was sent to your email." : ""}
+                                </p>
                                 <button
                                     type="button"
                                     onClick={() => {

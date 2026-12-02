@@ -206,6 +206,12 @@ function AppShell() {
     };
     const go = (tab) => navigate(`/${tab}`, { viewTransition: true });
 
+    // The dialog must follow the live record (status picker, timeline) after a status change,
+    // not the snapshot that was clicked.
+    const liveEditingApplication = editingApplication
+        ? (applications.find((a) => a.id === editingApplication.id) ?? editingApplication)
+        : null;
+
     const unreadCount =
         applications.filter((a) => a.is_stale).length +
         reminders.filter(
@@ -413,7 +419,7 @@ function AppShell() {
             <ApplicationModal
                 isOpen={applicationModalOpen}
                 onClose={() => setApplicationModalOpen(false)}
-                applicationToEdit={editingApplication}
+                applicationToEdit={liveEditingApplication}
                 initialStatus={modalInitialStatus}
             />
             <NotificationDrawer
