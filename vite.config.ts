@@ -14,7 +14,7 @@ export default defineConfig(() => ({
         short_name: 'iApply',
         description: 'Track every job application, interview, and offer — all in one secure pipeline.',
         theme_color: '#6d28d9',
-        background_color: '#f5f3ff',
+        background_color: '#fbfaff',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',

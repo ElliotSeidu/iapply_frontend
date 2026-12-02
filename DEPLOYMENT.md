@@ -30,7 +30,7 @@ Strict-Transport-Security: max-age=31536000; includeSubDomains
 ### CSP Directive Justification
 
 - **`script-src` forbids `'unsafe-inline'` and `'unsafe-eval'`:** Only same-origin bundled scripts and Google Identity Services (`https://accounts.google.com/gsi/client`) may execute.
-- **`style-src` includes `'unsafe-inline'`:** Required by Framer Motion animation styles, Recharts SVG inline styles, and the Google Identity Services button stylesheet (`https://accounts.google.com/gsi/style`). Revisit with nonces/hashes only if dynamic host injection is used.
+- **`style-src` includes `'unsafe-inline'`:** Required by Recharts SVG inline styles, the inline `style` attributes React sets for CSS custom properties / anchor names, and the Google Identity Services button stylesheet (Framer Motion, which used to be listed here, has been removed) (`https://accounts.google.com/gsi/style`). Revisit with nonces/hashes only if dynamic host injection is used.
 - **`connect-src` restricts XHR/fetch:** Restricted strictly to `'self'`, your exact `<API_ORIGIN>`, and Google Identity Services (`https://accounts.google.com/gsi/`).
 - **`Cross-Origin-Opener-Policy: same-origin-allow-popups`:** Required so the Google Sign-In popup window can communicate back to the opener tab.
 
@@ -98,3 +98,9 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
 - `vite.config.ts` sets `workbox.navigateFallbackDenylist` and `NetworkOnly` runtime caching for `/account/`, `/tracker/`, and `/admin/` so authenticated API responses are never stored in the Workbox Cache Storage.
 - Note: if the backend API is hosted on a separate origin (`<API_ORIGIN>`), cross-origin API calls are also not cached by the static host's Workbox precache.
 - On logout, `AuthContext.logout()` clears in-memory access tokens, `sessionStorage`, React state, and iterates `window.caches.keys()` to delete all browser Cache Storage entries.
+
+## Notes for the modern-web redesign
+
+- **No CSP change is required.** The theme is applied before first paint by `/theme-init.js`, a tiny **same-origin external script** (covered by `script-src 'self'`). There is no inline script; the Modern Web Guidance "dark-mode-toggle" guide suggests an inline script for this, which we deliberately avoided.
+- **Fonts are self-hosted.** `@fontsource-variable/bricolage-grotesque` is bundled by Vite and served from the app origin (`font-src 'self'`). The `https://fonts.googleapis.com` / `https://fonts.gstatic.com` entries in the CSP above are not used by the app and can be removed when you next touch the header config (kept here so this change does not alter the deployed policy).
+- **Service worker rules are unchanged:** the `/account/`, `/tracker/` and `/admin/` denylist and `NetworkOnly` runtime rule still apply, so authenticated API responses are never cached.

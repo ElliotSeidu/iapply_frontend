@@ -29,6 +29,7 @@ import { LegalModal } from "./components/LegalModal";
 import { LogoutConfirmModal } from "./components/LogoutConfirmModal";
 import ScrollToTop from "./components/ScrollToTop";
 import { useTheme } from "./lib/theme";
+import { WifiOff } from "lucide-react";
 
 // Code-split heavy views to keep the initial bundle small.
 const loaders = {
@@ -102,6 +103,21 @@ function isInstalledApp() {
     );
 }
 
+function useOnline() {
+    const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+    useEffect(() => {
+        const up = () => setOnline(true);
+        const down = () => setOnline(false);
+        window.addEventListener("online", up);
+        window.addEventListener("offline", down);
+        return () => {
+            window.removeEventListener("online", up);
+            window.removeEventListener("offline", down);
+        };
+    }, []);
+    return online;
+}
+
 function ViewSkeleton() {
     return (
         <div role="status" aria-live="polite" className="space-y-4">
@@ -124,6 +140,7 @@ function AppShell() {
     const navigate = useNavigate();
     const activeTab = location.pathname.split("/")[1] || "dashboard";
     const mainRef = useRef(null);
+    const online = useOnline();
 
     const [searchQuery, setSearchQuery] = useState("");
     const { isDark, toggle: toggleTheme, pref: themePref, setTheme } = useTheme();
@@ -231,6 +248,16 @@ function AppShell() {
             <div role="status" aria-live="polite" className="sr-only">
                 {announcement}
             </div>
+
+            {!online && (
+                <div
+                    role="status"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-tertiary-container text-on-tertiary-container text-sm font-semibold"
+                >
+                    <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    You're offline. Your data isn't stored on this device, so reconnect to load or save changes.
+                </div>
+            )}
 
             <main
                 id="main"

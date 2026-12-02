@@ -241,8 +241,7 @@ export const ApplicationModal = ({
                         </h2>
                         <ol className="relative ms-2 border-s-2 border-outline-variant space-y-3">
                             {applicationToEdit.status_events
-                                .slice()
-                                .reverse()
+                                .toReversed()
                                 .map((ev) => {
                                     const st = STATUS_STYLE[ev.status] ?? STATUS_STYLE.withdrawn;
                                     return (
