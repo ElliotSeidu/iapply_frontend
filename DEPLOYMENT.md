@@ -18,7 +18,7 @@ VITE_GOOGLE_CLIENT_ID=<your-google-oauth-web-client-id>.apps.googleusercontent.c
 Configure your static hosting provider / reverse proxy to send these HTTP response headers on every HTML/asset response. Replace `<API_ORIGIN>` with your exact `https://` backend API origin (for example `https://api.iapply.example.com`):
 
 ```text
-Content-Security-Policy: default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+Content-Security-Policy: default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'
 Cross-Origin-Opener-Policy: same-origin-allow-popups
 Referrer-Policy: strict-origin-when-cross-origin
 X-Content-Type-Options: nosniff
@@ -48,7 +48,7 @@ No live `_headers` / `vercel.json` is enabled in the repository with a guessed `
 
 ```text
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
@@ -67,7 +67,7 @@ No live `_headers` / `vercel.json` is enabled in the repository with a guessed `
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'"
         },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
@@ -84,7 +84,7 @@ No live `_headers` / `vercel.json` is enabled in the repository with a guessed `
 ### nginx
 
 ```nginx
-add_header Content-Security-Policy "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'" always;
+add_header Content-Security-Policy "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' <API_ORIGIN> https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'" always;
 add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header X-Content-Type-Options "nosniff" always;
@@ -104,3 +104,17 @@ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" alway
 - **No CSP change is required.** The theme is applied before first paint by `/theme-init.js`, a tiny **same-origin external script** (covered by `script-src 'self'`). There is no inline script; the Modern Web Guidance "dark-mode-toggle" guide suggests an inline script for this, which we deliberately avoided.
 - **Fonts are self-hosted.** `@fontsource-variable/atkinson-hyperlegible-next` is bundled by Vite and served from the app origin, so the CSP examples in this guide allow no Google Fonts hosts at all. If you deployed an earlier copy of the header, remove those two hosts from it.
 - **Service worker rules are unchanged:** the `/account/`, `/tracker/` and `/admin/` denylist and `NetworkOnly` runtime rule still apply, so authenticated API responses are never cached.
+
+## Free launch on Vercel (Hobby)
+
+`vercel.json` is the production config: it builds with `npm run build`, serves `dist`, rewrites every path to `index.html`, sets the CSP and the other security headers, and passes `VITE_API_BASE_URL` to the build.
+
+1. Deploy the backend first (see the backend repo's `DEPLOYMENT.md`, "Free launch on Render") and note its exact `https://...onrender.com` origin.
+2. If that origin is not `https://iapply-api.onrender.com`, change it in **both** places in `vercel.json`: `build.env.VITE_API_BASE_URL` and the `connect-src` entry in the CSP (`src/__tests__/deployConfig.test.js` fails if they disagree).
+3. Import this repository in Vercel (framework preset: Vite). Add no secrets: nothing in the frontend is secret.
+4. Copy the Vercel production URL (for example `https://iapply.vercel.app`) into the backend's `CORS_ALLOWED_ORIGINS`.
+5. If you use Google sign-in, set the same `VITE_GOOGLE_CLIENT_ID` in `vercel.json` (`build.env`) as `GOOGLE_CLIENT_ID` on the backend, and add the Vercel URL as an authorized JavaScript origin in Google Cloud.
+
+Vercel's Hobby plan is for non-commercial use; move to a paid plan if iApply becomes a commercial service.
+The first request after the free backend has been idle can take up to a minute: the app wakes the API as soon as the page loads and keeps you signed in through the delay.
+
