@@ -48,7 +48,7 @@ export const AnalyticsView = () => {
         return (
             <div className="bg-surface-container-lowest rounded-2xl p-12 text-center shadow-xs border border-outline-variant/20 space-y-3 animate-fade-in">
                 <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                    <BarChart3 className="w-6 h-6 text-primary" />
+                    <BarChart3 className="w-6 h-6 text-accent" />
                 </div>
                 <h3 className="text-base font-bold text-on-surface">
                     No data to analyze yet
@@ -95,7 +95,7 @@ export const AnalyticsView = () => {
                 {/* Status Breakdown Pie */}
                 <div className="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-xs border border-outline-variant/20 flex flex-col justify-between">
                     <div className="flex items-center gap-2 mb-4">
-                        <PieIcon className="w-4 h-4 text-primary" />
+                        <PieIcon className="w-4 h-4 text-accent" />
                         <h3 className="font-bold text-sm sm:text-base text-on-surface">
                             Status Breakdown
                         </h3>
@@ -213,7 +213,7 @@ export const AnalyticsView = () => {
                         </BarChart>
                     </ResponsiveContainer>
 
-                    <p className="text-[11px] text-on-surface-variant text-center mt-3 pt-3 border-t border-outline-variant/15">
+                    <p className="text-xs text-on-surface-variant text-center mt-3 pt-3 border-t border-outline-variant/15">
                         Percentage of applications that progressed past the
                         initial applied status.
                     </p>
@@ -223,7 +223,7 @@ export const AnalyticsView = () => {
             {/* Channel Performance Table */}
             <div className="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-xs border border-outline-variant/20">
                 <h3 className="font-bold text-sm sm:text-base text-on-surface mb-3 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-primary" /> Channel
+                    <TrendingUp className="w-4 h-4 text-accent" /> Channel
                     Insights &amp; Volume
                 </h3>
 
@@ -239,7 +239,7 @@ export const AnalyticsView = () => {
                             <span className="text-on-surface-variant font-medium">
                                 {c.total_applications} logged
                             </span>
-                            <span className="font-bold text-primary px-2.5 py-0.5 rounded-full bg-primary-container">
+                            <span className="font-bold text-accent px-2.5 py-0.5 rounded-full bg-primary-container">
                                 {c.response_rate}% response rate
                             </span>
                         </div>

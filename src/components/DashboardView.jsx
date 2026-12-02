@@ -101,7 +101,7 @@ export const DashboardView = ({
                     </h3>
                     <button
                         onClick={() => onNavigateTab("applications")}
-                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-accent hover:underline flex items-center gap-1 cursor-pointer"
                     >
                         <span>View all</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -115,7 +115,7 @@ export const DashboardView = ({
                 ) : recent.length === 0 ? (
                     <div className="p-10 text-center space-y-3">
                         <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                            <Briefcase className="w-6 h-6 text-primary" />
+                            <Briefcase className="w-6 h-6 text-accent" />
                         </div>
                         <p className="text-sm font-semibold text-on-surface">
                             No applications yet
@@ -140,10 +140,10 @@ export const DashboardView = ({
                                 className="flex items-center gap-3 p-4 hover:bg-surface-container-low transition-all cursor-pointer group"
                             >
                                 <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                    <Building2 className="w-4.5 h-4.5 text-primary" />
+                                    <Building2 className="w-4.5 h-4.5 text-accent" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-bold text-on-surface truncate group-hover:text-primary transition-colors">
+                                    <p className="text-sm font-bold text-on-surface truncate group-hover:text-accent transition-colors">
                                         {app.role_title}
                                     </p>
                                     <p className="text-xs text-on-surface-variant truncate">

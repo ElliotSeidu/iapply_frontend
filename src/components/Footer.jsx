@@ -11,9 +11,9 @@ export const Footer = ({ onOpenLegal }) => {
                     <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
                         <div className="flex items-center gap-2">
                             <div className="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs">
-                                <ShieldCheck className="w-4 h-4 text-primary" />
+                                <ShieldCheck className="w-4 h-4 text-accent" />
                             </div>
-                            <span className="font-display italic text-lg font-bold text-primary">
+                            <span className="font-display italic text-lg font-bold text-accent">
                                 iApply
                             </span>
                         </div>
@@ -31,7 +31,7 @@ export const Footer = ({ onOpenLegal }) => {
                         <button
                             type="button"
                             onClick={() => onOpenLegal("privacy")}
-                            className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
                         >
                             <Lock className="w-3.5 h-3.5" />
                             Privacy Policy
@@ -39,7 +39,7 @@ export const Footer = ({ onOpenLegal }) => {
                         <button
                             type="button"
                             onClick={() => onOpenLegal("terms")}
-                            className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
                         >
                             <FileText className="w-3.5 h-3.5" />
                             Terms of Service
@@ -47,7 +47,7 @@ export const Footer = ({ onOpenLegal }) => {
                         <button
                             type="button"
                             onClick={() => onOpenLegal("security")}
-                            className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
                         >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             Security
@@ -55,7 +55,7 @@ export const Footer = ({ onOpenLegal }) => {
                         <button
                             type="button"
                             onClick={() => onOpenLegal("cookies")}
-                            className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
                         >
                             <Cookie className="w-3.5 h-3.5" />
                             Cookie Notice

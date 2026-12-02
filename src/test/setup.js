@@ -21,3 +21,20 @@ if (typeof window !== "undefined" && !window.matchMedia) {
         }),
     });
 }
+
+// jsdom has no <dialog> modal API; emulate the parts the app relies on.
+if (typeof HTMLDialogElement !== "undefined") {
+    const proto = HTMLDialogElement.prototype;
+    if (!proto.showModal) {
+        proto.showModal = function showModal() {
+            this.setAttribute("open", "");
+        };
+    }
+    if (!proto.close) {
+        proto.close = function close(value) {
+            if (value !== undefined) this.returnValue = value;
+            this.removeAttribute("open");
+            this.dispatchEvent(new Event("close"));
+        };
+    }
+}

@@ -185,7 +185,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                                         <h3 className="text-black dark:text-white font-semibold text-sm">
                                             Job pipeline
                                         </h3>
-                                        <p className="text-[11px] text-black/40 dark:text-white/40 mt-0.5">
+                                        <p className="text-xs text-black/40 dark:text-white/40 mt-0.5">
                                             Your applications at a glance
                                         </p>
                                     </div>
@@ -277,7 +277,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                                                     <span className="text-black/85 dark:text-white/85 text-sm font-medium">
                                                         {item.company}
                                                     </span>
-                                                    <p className="text-[10px] text-black/35 dark:text-white/35 mt-0.5">
+                                                    <p className="text-xs text-black/35 dark:text-white/35 mt-0.5">
                                                         Software Engineer
                                                     </p>
                                                 </div>
@@ -313,7 +313,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                                     <p className="text-[9px] text-black/35 dark:text-white/35">
                                         Latest update
                                     </p>
-                                    <p className="text-[10px] font-medium text-black/75 dark:text-white/75">
+                                    <p className="text-xs font-medium text-black/75 dark:text-white/75">
                                         Interview scheduled
                                     </p>
                                 </div>
@@ -333,7 +333,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                             key={s.value}
                             className="space-y-1 group hover:-translate-y-0.5 transition-transform"
                         >
-                            <p className="text-3xl font-extrabold text-primary">
+                            <p className="text-3xl font-extrabold text-accent">
                                 {s.value}
                             </p>
                             <p className="text-sm text-on-surface-variant">
@@ -480,7 +480,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                                 key={label}
                                 type="button"
                                 onClick={() => onOpenLegal?.(tab)}
-                                className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
+                                className="flex items-center gap-1 hover:text-accent transition-colors cursor-pointer"
                             >
                                 <Icon className="w-3.5 h-3.5 text-secondary" />
                                 {label}

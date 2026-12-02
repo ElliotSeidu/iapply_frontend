@@ -165,7 +165,7 @@ export const SettingsView = ({
             <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-xs border border-outline-variant/20">
                 <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <User className="w-4 h-4 text-primary" />
+                        <User className="w-4 h-4 text-accent" />
                     </div>
                     <div>
                         <h2 className="font-bold text-base text-on-surface">
@@ -178,11 +178,11 @@ export const SettingsView = ({
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-on-surface-variant mb-4 bg-surface-container-low rounded-xl px-3.5 py-2.5 border border-outline-variant/20">
-                    <Mail className="w-4 h-4 text-primary shrink-0" />
+                    <Mail className="w-4 h-4 text-accent shrink-0" />
                     <span className="font-semibold text-on-surface">
                         {user?.email}
                     </span>
-                    <span className="text-outline text-[11px]">
+                    <span className="text-outline text-xs">
                         (verified email address)
                     </span>
                 </div>
@@ -264,7 +264,7 @@ export const SettingsView = ({
                 <div className="flex items-center justify-between p-3.5 bg-surface-container-low rounded-xl border border-outline-variant/20">
                     <div className="flex items-center gap-2.5 text-sm font-semibold text-on-surface">
                         {isDarkMode ? (
-                            <Moon className="w-4.5 h-4.5 text-primary" />
+                            <Moon className="w-4.5 h-4.5 text-accent" />
                         ) : (
                             <Sun className="w-4.5 h-4.5 text-amber-500" />
                         )}
@@ -292,7 +292,7 @@ export const SettingsView = ({
             <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-xs border border-outline-variant/20">
                 <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <Lock className="w-4 h-4 text-primary" />
+                        <Lock className="w-4 h-4 text-accent" />
                     </div>
                     <div>
                         <h2 className="font-bold text-base text-on-surface">
@@ -414,7 +414,7 @@ export const SettingsView = ({
                         <button
                             type="button"
                             onClick={() => onOpenLegal("privacy")}
-                            className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-accent transition-colors cursor-pointer"
                         >
                             <ShieldCheck className="w-3.5 h-3.5" /> Privacy
                             Policy &amp; Data Rights
@@ -463,7 +463,7 @@ export const SettingsView = ({
                                     {deleteCodeSending ? (
                                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                     ) : (
-                                        <Mail className="w-3.5 h-3.5 text-primary" />
+                                        <Mail className="w-3.5 h-3.5 text-accent" />
                                     )}
                                     {deleteCodeSending
                                         ? "Sending code…"

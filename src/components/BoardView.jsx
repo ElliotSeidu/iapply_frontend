@@ -93,7 +93,7 @@ export const BoardView = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl shadow-xs border border-outline-variant/20 animate-slide-up">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <Kanban className="w-5 h-5 text-primary" />
+                        <Kanban className="w-5 h-5 text-accent" />
                     </div>
                     <div>
                         <h2 className="text-xl font-bold text-on-surface">
@@ -151,7 +151,7 @@ export const BoardView = ({
                                     {STATUS_LABELS[status]}
                                 </h3>
                                 <span
-                                    className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${style.badge}`}
+                                    className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${style.badge}`}
                                 >
                                     {items.length}
                                 </span>
@@ -186,24 +186,24 @@ export const BoardView = ({
                                     >
                                         <div className="flex items-start gap-2.5">
                                             <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                <Building2 className="w-4 h-4 text-primary" />
+                                                <Building2 className="w-4 h-4 text-accent" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-bold text-on-surface truncate group-hover:text-primary transition-colors">
+                                                <p className="text-xs font-bold text-on-surface truncate group-hover:text-accent transition-colors">
                                                     {app.role_title}
                                                 </p>
-                                                <p className="text-[11px] text-on-surface-variant truncate font-medium">
+                                                <p className="text-xs text-on-surface-variant truncate font-medium">
                                                     {app.company_name}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between mt-3 pt-2 border-t border-outline-variant/15 text-[11px] text-on-surface-variant">
+                                        <div className="flex items-center justify-between mt-3 pt-2 border-t border-outline-variant/15 text-xs text-on-surface-variant">
                                             <span className="font-medium">
                                                 {CHANNEL_LABELS[app.channel]}
                                             </span>
                                             {app.is_stale && (
-                                                <span className="flex items-center gap-1 text-tertiary font-bold text-[10px] px-1.5 py-0.5 rounded bg-tertiary-container/30">
+                                                <span className="flex items-center gap-1 text-tertiary font-bold text-xs px-1.5 py-0.5 rounded bg-tertiary-container/30">
                                                     <Clock3 className="w-3 h-3" />{" "}
                                                     Stale
                                                 </span>
@@ -216,7 +216,7 @@ export const BoardView = ({
                                     <button
                                         type="button"
                                         onClick={() => onOpenAddModal(status)}
-                                        className="w-full py-8 text-xs text-on-surface-variant/60 hover:text-primary hover:border-primary border border-dashed border-outline-variant/40 rounded-xl transition-all cursor-pointer flex flex-col items-center justify-center gap-1"
+                                        className="w-full py-8 text-xs text-on-surface-variant/60 hover:text-accent hover:border-primary border border-dashed border-outline-variant/40 rounded-xl transition-all cursor-pointer flex flex-col items-center justify-center gap-1"
                                     >
                                         <Plus className="w-4 h-4 opacity-70" />
                                         <span>

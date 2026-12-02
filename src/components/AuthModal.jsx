@@ -35,6 +35,7 @@ import {
     verifyRegisterRequest,
 } from "../lib/api";
 import { setAccessToken, setRefreshToken } from "../lib/tokenStore";
+import { Dialog } from "./ui/Dialog";
 
 // ─── Password strength bar (4 segments) ─────────────────────────────────────
 function StrengthBar({ score }) {
@@ -59,12 +60,12 @@ function StrengthBar({ score }) {
 function Req({ met, label }) {
     return (
         <span
-            className={`flex items-center gap-1 text-[11px] ${met ? "text-secondary" : "text-outline"}`}
+            className={`flex items-center gap-1 text-xs ${met ? "text-secondary" : "text-outline"}`}
         >
             {met ? (
                 <CheckCircle2 className="w-3 h-3" />
             ) : (
-                <span className="w-3 h-3 flex items-center justify-center text-[10px]">
+                <span className="w-3 h-3 flex items-center justify-center text-xs">
                     ○
                 </span>
             )}
@@ -99,12 +100,12 @@ function BrandPanel() {
                         iApply
                     </span>
                 </div>
-                <p className="text-xs text-white/60 leading-relaxed">
+                <p className="text-xs text-white/80 leading-relaxed">
                     Your personal job search command centre. Track every
                     application, interview, and offer — privately.
                 </p>
             </div>
-            <div className="relative z-10 space-y-3 text-xs text-white/60">
+            <div className="relative z-10 space-y-3 text-xs text-white/80">
                 {["100% private", "Email verified", "Free forever"].map((t) => (
                     <div key={t} className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#c084fc]" />
@@ -158,7 +159,6 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
         mode: "onBlur",
     });
 
-    if (!isOpen) return null;
     const watchedPassword = registerForm.watch("password") || "";
     const passwordStrength = getPasswordStrength(watchedPassword);
 
@@ -351,13 +351,28 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 animate-fade-in">
-            <div className="relative w-full max-w-xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 overflow-hidden max-h-[95vh] flex animate-scale-in">
+        <Dialog
+            open={isOpen}
+            onClose={onClose}
+            labelledBy="auth-title"
+            dismissible={!hideClose}
+            className="auth-dialog"
+        >
+            <h1 id="auth-title" className="sr-only">
+                {resetStep
+                    ? "Reset your password"
+                    : awaitingVerification
+                      ? "Verify your email"
+                      : mode === "login"
+                        ? "Sign in to iApply"
+                        : "Create your iApply account"}
+            </h1>
+            <div className="relative flex flex-1 min-h-0">
                 {/* Brand panel */}
                 <BrandPanel />
 
                 {/* Main panel */}
-                <div className="flex flex-col flex-1 min-w-0 max-h-[95vh]">
+                <div className="flex flex-col flex-1 min-w-0 min-h-0">
                     {/* Mobile-only header strip — same fixed dark palette as BrandPanel/hero */}
                     <div className="sm:hidden relative overflow-hidden px-5 py-4 shrink-0">
                         <div className="absolute inset-0 bg-gradient-to-br from-[#2b0a4d] via-[#4c1d95] to-[#1a0533]" />
@@ -366,10 +381,10 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                         {!hideClose && (
                             <button
                                 onClick={onClose}
-                                className="absolute top-3 right-3 z-10 p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors"
+                                className="absolute top-1 inset-e-1 z-10 grid place-items-center w-11 h-11 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors"
                                 aria-label="Close"
                             >
-                                <X className="w-4 h-4" />
+                                <X className="w-4 h-4" aria-hidden="true" />
                             </button>
                         )}
                         <div className="relative z-10 flex items-center gap-2">
@@ -378,7 +393,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 iApply
                             </span>
                         </div>
-                        <p className="relative z-10 text-xs text-white/60 mt-0.5">
+                        <p className="relative z-10 text-xs text-white/80 mt-0.5">
                             {mode === "login"
                                 ? "Sign in to your pipeline"
                                 : "Create your free account"}
@@ -389,10 +404,10 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                     {!hideClose && (
                         <button
                             onClick={onClose}
-                            className="hidden sm:flex absolute top-3 right-3 p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors z-10 cursor-pointer"
-                            aria-label="Close modal"
+                            className="hidden sm:grid place-items-center absolute top-2 inset-e-2 w-11 h-11 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors z-10"
+                            aria-label="Close"
                         >
-                            <X className="w-4 h-4" />
+                            <X className="w-4 h-4" aria-hidden="true" />
                         </button>
                     )}
 
@@ -403,7 +418,8 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 key={m}
                                 type="button"
                                 onClick={() => switchMode(m)}
-                                className={`flex-1 py-3 text-sm font-semibold transition-all border-b-2 ${mode === m ? "border-primary text-primary bg-surface-container-lowest" : "border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/50 cursor-pointer"}`}
+                                aria-pressed={mode === m}
+                                className={`flex-1 min-h-12 py-3 text-sm font-semibold transition-colors border-b-2 ${mode === m ? "border-primary text-accent bg-surface-container-lowest" : "border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container"}`}
                             >
                                 {m === "login" ? "Sign In" : "Create Account"}
                             </button>
@@ -427,7 +443,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 </p>
                             </div>
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -456,7 +472,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                                className="btn btn-primary w-full"
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -470,7 +486,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="button"
                                 onClick={() => setResetStep(null)}
-                                className="w-full py-2.5 text-sm text-on-surface-variant hover:text-on-surface border border-outline-variant rounded-xl"
+                                className="btn btn-ghost w-full"
                             >
                                 Back to sign in
                             </button>
@@ -502,7 +518,11 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             >
                                 <input
                                     type="text"
+                                    name="reset-code"
                                     inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    pattern="[0-9]{6}"
+                                    enterKeyHint="done"
                                     maxLength={6}
                                     placeholder="123456"
                                     className={`${inputClass(false)} text-center tracking-[0.3em] text-lg font-bold`}
@@ -515,7 +535,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 />
                             </FormField>
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -524,7 +544,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 type="button"
                                 onClick={onResetCodeSubmit}
                                 disabled={resetCode.length < 6}
-                                className="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="btn btn-primary w-full"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
                                 Verify code
@@ -532,7 +552,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="button"
                                 onClick={() => setResetStep("request")}
-                                className="w-full py-2.5 text-sm text-on-surface-variant hover:text-on-surface border border-outline-variant rounded-xl"
+                                className="btn btn-ghost w-full"
                             >
                                 Request a new code
                             </button>
@@ -553,7 +573,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 </p>
                             </div>
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -581,8 +601,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((v) => !v)}
-                                    className="absolute right-8 top-2.5 text-outline hover:text-on-surface"
-                                    tabIndex={-1}
+                                    className="pw-toggle"
                                     aria-label={
                                         showPassword
                                             ? "Hide password"
@@ -619,8 +638,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirm((v) => !v)}
-                                    className="absolute right-8 top-2.5 text-outline hover:text-on-surface"
-                                    tabIndex={-1}
+                                    className="pw-toggle"
                                     aria-label={
                                         showConfirm
                                             ? "Hide password"
@@ -637,7 +655,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                                className="btn btn-primary w-full"
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -665,14 +683,14 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             </div>
 
                             {serverSuccess && (
-                                <div className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="status" className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverSuccess}</span>
                                 </div>
                             )}
 
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -719,8 +737,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((v) => !v)}
-                                    className="absolute right-8 top-2.5 text-outline hover:text-on-surface transition-colors"
-                                    tabIndex={-1}
+                                    className="pw-toggle"
                                     aria-label={
                                         showPassword
                                             ? "Hide password"
@@ -738,7 +755,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || googleLoading}
-                                className="w-full mt-2 py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                                className="btn btn-primary w-full"
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -754,7 +771,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <>
                                     <div className="relative flex items-center py-1">
                                         <div className="flex-grow border-t border-outline-variant/40" />
-                                        <span className="mx-3 shrink-0 text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                                        <span className="mx-3 shrink-0 text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                                             or
                                         </span>
                                         <div className="flex-grow border-t border-outline-variant/40" />
@@ -771,7 +788,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="button"
                                 onClick={startPasswordReset}
-                                className="w-full text-xs text-primary font-semibold hover:underline cursor-pointer"
+                                className="w-full min-h-11 text-sm text-accent font-semibold hover:underline"
                             >
                                 Forgot your password?
                             </button>
@@ -781,7 +798,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <button
                                     type="button"
                                     onClick={() => switchMode("register")}
-                                    className="text-primary font-semibold hover:underline cursor-pointer"
+                                    className="text-accent font-semibold underline underline-offset-2 min-h-11 px-1"
                                 >
                                     Create one free
                                 </button>
@@ -803,7 +820,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             </div>
 
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -896,8 +913,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                         onClick={() =>
                                             setShowPassword((v) => !v)
                                         }
-                                        className="absolute right-8 top-2.5 text-outline hover:text-on-surface transition-colors"
-                                        tabIndex={-1}
+                                        className="pw-toggle"
                                         aria-label={
                                             showPassword
                                                 ? "Hide password"
@@ -979,8 +995,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirm((v) => !v)}
-                                    className="absolute right-8 top-2.5 text-outline hover:text-on-surface transition-colors"
-                                    tabIndex={-1}
+                                    className="pw-toggle"
                                     aria-label={
                                         showConfirm
                                             ? "Hide password"
@@ -995,7 +1010,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 </button>
                             </FormField>
 
-                            <p className="text-[11px] text-on-surface-variant leading-snug">
+                            <p className="text-xs text-on-surface-variant leading-snug">
                                 By creating an account you agree to keep your
                                 credentials confidential. iApply never shares
                                 your application data with third parties.
@@ -1004,7 +1019,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || googleLoading}
-                                className="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                                className="btn btn-primary w-full"
                             >
                                 {isSubmitting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1020,7 +1035,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 <>
                                     <div className="relative flex items-center py-1">
                                         <div className="flex-grow border-t border-outline-variant/40" />
-                                        <span className="mx-3 shrink-0 text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                                        <span className="mx-3 shrink-0 text-xs font-medium uppercase tracking-wider text-on-surface-variant">
                                             or
                                         </span>
                                         <div className="flex-grow border-t border-outline-variant/40" />
@@ -1062,7 +1077,11 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             >
                                 <input
                                     type="text"
+                                    name="verification-code"
                                     inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    pattern="[0-9]{6}"
+                                    enterKeyHint="done"
                                     placeholder="123456"
                                     maxLength={6}
                                     className={`${inputClass(false)} text-center tracking-[0.3em] text-lg font-bold`}
@@ -1073,7 +1092,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                         )
                                     }
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter" && verificationCode.length === 6) {
+                                        if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && verificationCode.length === 6) {
                                             e.preventDefault();
                                             onVerifySubmit();
                                         }
@@ -1082,7 +1101,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                             </FormField>
 
                             {serverError && (
-                                <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs font-medium flex items-start gap-2">
+                                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2">
                                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>{serverError}</span>
                                 </div>
@@ -1096,7 +1115,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                         verificationCode.length < 6 ||
                                         isVerifying
                                     }
-                                    className="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-md hover:bg-primary-hover active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="btn btn-primary w-full"
                                 >
                                     {isVerifying ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -1114,7 +1133,7 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                         setVerificationEmail(null);
                                         setServerError(null);
                                     }}
-                                    className="w-full py-2.5 text-sm text-on-surface-variant hover:text-on-surface border border-outline-variant rounded-xl transition-colors"
+                                    className="btn btn-ghost w-full"
                                 >
                                     Cancel
                                 </button>
@@ -1123,6 +1142,6 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                     )}
                 </div>
             </div>
-        </div>
+        </Dialog>
     );
 };

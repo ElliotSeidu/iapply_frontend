@@ -151,11 +151,11 @@ export const ApplicationsView = ({
                                 onClick={() => onSelectApplication(app)}
                             >
                                 <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                    <Building2 className="w-5 h-5 text-primary" />
+                                    <Building2 className="w-5 h-5 text-accent" />
                                 </div>
 
                                 <div className="min-w-0 flex-1 space-y-0.5">
-                                    <p className="text-sm font-bold text-on-surface truncate group-hover:text-primary transition-colors">
+                                    <p className="text-sm font-bold text-on-surface truncate group-hover:text-accent transition-colors">
                                         {app.role_title}
                                     </p>
                                     <p className="text-xs text-on-surface-variant truncate font-medium">
