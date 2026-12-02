@@ -90,7 +90,7 @@ export const ApplicationsView = ({
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                    <div role="search" className="relative flex-1 sm:w-72">
+                    <div className="relative flex-1 sm:w-72">
                         <label htmlFor="list-search" className="sr-only">
                             Filter applications by company or role
                         </label>

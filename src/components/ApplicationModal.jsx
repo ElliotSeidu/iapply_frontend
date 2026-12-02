@@ -78,7 +78,7 @@ function StatusPicker({ value, onPick, disabled, legend }) {
                             disabled={disabled}
                             aria-pressed={active}
                             onClick={() => onPick(s)}
-                            className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 text-sm font-semibold rounded-full border-2 transition-colors disabled:opacity-50 ${st.badge} ${active ? `${st.edge} shadow-xs` : "border-transparent opacity-80 hover:opacity-100"}`}
+                            className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 text-sm font-semibold rounded-full border-2 transition-colors disabled:opacity-50 ${st.badge} ${active ? `${st.edge} shadow-xs` : "border-transparent hover:brightness-95"}`}
                         >
                             {active ? (
                                 <Check className="w-4 h-4" aria-hidden="true" />

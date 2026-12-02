@@ -55,7 +55,7 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
         m.setAttribute("data-open", "true");
         m.style.display = "block";
         place();
-        m.querySelector('[role^="menuitem"]')?.focus();
+        m.querySelector('[role^="menuitem"]:not(:disabled)')?.focus();
         const off = (e) => {
             if (e.type === "keydown" && e.key !== "Escape") return;
             if (e.type === "pointerdown" && (m.contains(e.target) || triggerRef.current?.contains(e.target))) return;
@@ -74,7 +74,7 @@ export function Menu({ trigger, label, align = "end", children, className = "" }
         const onToggle = (e) => {
             if (e.newState === "open") {
                 place();
-                m.querySelector('[role^="menuitem"]')?.focus();
+                m.querySelector('[role^="menuitem"]:not(:disabled)')?.focus();
             }
         };
         m.addEventListener("toggle", onToggle);

@@ -153,7 +153,7 @@ export const NotificationDrawer = ({
                                 <span
                                     className={`rounded-full px-1.5 min-w-5 text-center text-xs font-bold ${
                                         activeTab === id
-                                            ? "bg-white/25 text-on-primary"
+                                            ? "bg-black/25 text-on-primary"
                                             : "bg-surface-container-high text-on-surface-variant"
                                     }`}
                                 >

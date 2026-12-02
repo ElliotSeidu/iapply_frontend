@@ -346,7 +346,7 @@ function AppShell() {
 
             {isAuthenticated && (
                 <>
-                    <nav aria-label="Primary" className="bottom-nav">
+                    <nav aria-label="Mobile" className="bottom-nav">
                         {MOBILE_NAV.map(([id, Icon, label]) => (
                             <NavLink
                                 key={id}

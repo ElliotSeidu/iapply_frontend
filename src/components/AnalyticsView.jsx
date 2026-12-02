@@ -100,7 +100,7 @@ export const AnalyticsView = () => {
                         <h2>Status breakdown</h2>
                     </figcaption>
 
-                    <div aria-hidden="true" className="chart-wrap">
+                    <div inert className="chart-wrap">
                         <ResponsiveContainer width="100%" height={260}>
                             <PieChart accessibilityLayer={false}>
                                 <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3} stroke="var(--surface-container-lowest)">
@@ -144,7 +144,7 @@ export const AnalyticsView = () => {
                         <h2>Response rate by channel</h2>
                     </figcaption>
 
-                    <div aria-hidden="true" className="chart-wrap">
+                    <div inert className="chart-wrap">
                         <ResponsiveContainer width="100%" height={260}>
                             <BarChart accessibilityLayer={false} data={channelPerformance} layout="vertical" margin={{ left: 10, right: 20 }}>
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--outline-variant)" />

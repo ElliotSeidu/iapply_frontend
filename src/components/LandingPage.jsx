@@ -114,7 +114,7 @@ function PipelinePreview() {
 export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
     return (
         <div className="flex flex-col w-full">
-            <section className="relative overflow-hidden border-b border-outline-variant">
+            <section className="relative overflow-hidden border-b border-outline-variant px-5 sm:px-8">
                 <div
                     aria-hidden="true"
                     className="absolute inset-0 -z-10 opacity-60"
@@ -126,12 +126,12 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                         WebkitMaskImage: "radial-gradient(ellipse at 30% 20%, black, transparent 70%)",
                     }}
                 />
-                <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 lg:py-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
+                <div className="max-w-6xl mx-auto py-14 lg:py-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
                     <div className="animate-fade-in">
                         <p className="badge bg-primary-container text-on-primary-container mb-5">
                             Free job application tracker
                         </p>
-                        <h1 className="font-display text-(length:--text-display) font-extrabold tracking-tight text-on-surface">
+                        <h1 className="font-display text-(length:--text-display) leading-[1.05] font-extrabold tracking-tight text-on-surface">
                             Keep every application{" "}
                             <span className="text-accent">in view.</span>
                         </h1>
@@ -171,7 +171,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
             <section className="py-16 sm:py-24 px-5 sm:px-8" aria-labelledby="features-h">
                 <div className="max-w-6xl mx-auto">
                     <div className="max-w-2xl mb-10 sm:mb-14">
-                        <h2 id="features-h" className="font-display text-(length:--text-headline) font-extrabold tracking-tight text-on-surface">
+                        <h2 id="features-h" className="font-display text-(length:--text-headline) leading-[1.15] font-extrabold tracking-tight text-on-surface">
                             Everything for the follow-through
                         </h2>
                         <p className="mt-3 text-on-surface-variant text-lg">
@@ -196,8 +196,8 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
             </section>
 
             <section className="py-16 sm:py-24 px-5 sm:px-8 bg-surface-container-low border-y border-outline-variant" aria-labelledby="how-h">
-                <div className="max-w-5xl mx-auto">
-                    <h2 id="how-h" className="font-display text-(length:--text-headline) font-extrabold tracking-tight text-on-surface mb-10 sm:mb-14">
+                <div className="max-w-6xl mx-auto">
+                    <h2 id="how-h" className="font-display text-(length:--text-headline) leading-[1.15] font-extrabold tracking-tight text-on-surface mb-10 sm:mb-14">
                         How it works
                     </h2>
                     <ol className="grid md:grid-cols-3 gap-8 md:gap-10">
@@ -205,7 +205,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                             <li key={step.title} className="relative">
                                 <span
                                     aria-hidden="true"
-                                    className="font-display text-6xl font-extrabold text-primary/25 leading-none select-none"
+                                    className="font-display text-6xl font-extrabold text-accent/40 leading-none select-none"
                                 >
                                     {i + 1}
                                 </span>
@@ -219,7 +219,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
 
             <section className="py-16 sm:py-24 px-5 sm:px-8" aria-labelledby="cta-h">
                 <div className="max-w-2xl mx-auto text-center">
-                    <h2 id="cta-h" className="font-display text-(length:--text-headline) font-extrabold tracking-tight text-on-surface">
+                    <h2 id="cta-h" className="font-display text-(length:--text-headline) leading-[1.15] font-extrabold tracking-tight text-on-surface">
                         Ready to organise your job search?
                     </h2>
                     <p className="mt-3 text-on-surface-variant text-lg">

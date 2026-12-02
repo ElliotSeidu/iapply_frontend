@@ -30,7 +30,7 @@ export const NAV_ITEMS = [
 
 function SearchField({ value, onChange, id, autoFocus }) {
     return (
-        <div role="search" className="relative block w-full">
+        <div role="search" aria-label="Search applications" className="relative block w-full">
             <label htmlFor={id} className="sr-only">
                 Search applications
             </label>
@@ -150,7 +150,7 @@ export const Header = ({
                                 className={iconBtn}
                                 aria-label={
                                     unreadCount > 0
-                                        ? `Notifications, ${unreadCount} need attention`
+                                        ? `Notifications, ${unreadCount > 99 ? "99+" : unreadCount} need attention`
                                         : "Notifications"
                                 }
                             >
@@ -160,7 +160,7 @@ export const Header = ({
                                         aria-hidden="true"
                                         className="absolute top-1.5 inset-e-1 min-w-4.5 h-4.5 px-1 grid place-items-center text-[0.6875rem] leading-none font-bold bg-error text-on-error rounded-full ring-2 ring-surface-container-lowest"
                                     >
-                                        {unreadCount > 9 ? "9+" : unreadCount}
+                                        {unreadCount > 99 ? "99+" : unreadCount}
                                     </span>
                                 )}
                             </button>
@@ -173,9 +173,9 @@ export const Header = ({
                                     <button
                                         type="button"
                                         {...p}
-                                        aria-label="Account menu"
                                         className="flex items-center gap-1.5 min-h-11 ps-1 pe-1.5 rounded-full hover:bg-surface-container-high transition-colors"
                                     >
+                                        <span className="sr-only">Account menu</span>
                                         <span
                                             aria-hidden="true"
                                             className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container grid place-items-center font-bold text-sm border-2 border-primary-fixed"

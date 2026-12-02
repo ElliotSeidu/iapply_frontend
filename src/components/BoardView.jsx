@@ -74,6 +74,14 @@ export const BoardView = ({
     const moveToRef = useRef(moveTo);
     moveToRef.current = moveTo;
 
+    const jumpTo = (status) => {
+        const el = scrollerRef.current;
+        const col = el?.querySelector(`[data-column="${status}"]`);
+        if (!el || !col) return;
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        el.scrollTo({ left: col.offsetLeft - el.offsetLeft - 16, behavior: reduce ? "auto" : "smooth" });
+    };
+
     const endDrag = () => {
         setDraggingId(null);
         setDragOverColumn(null);
@@ -178,6 +186,23 @@ export const BoardView = ({
                 {announcement}
             </div>
 
+            <nav aria-label="Jump to column" className="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto pb-1">
+                {STATUS_ORDER.map((status) => {
+                    const st = STATUS_STYLE[status];
+                    return (
+                        <button
+                            key={status}
+                            type="button"
+                            onClick={() => jumpTo(status)}
+                            className={`badge ${st.badge} shrink-0 min-h-11 px-3.5 text-sm`}
+                        >
+                            <st.Icon className="w-4 h-4" aria-hidden="true" />
+                            {STATUS_LABELS[status]} · {grouped[status].length}
+                        </button>
+                    );
+                })}
+            </nav>
+
             <div ref={scrollerRef} className="board-scroller">
                 {STATUS_ORDER.map((status) => {
                     const st = STATUS_STYLE[status];
@@ -239,13 +264,12 @@ export const BoardView = ({
                                                     onSelectApplication(app);
                                                 }
                                             }}
-                                            aria-label={`${app.role_title} at ${app.company_name}. Open details`}
                                             className="flex-1 min-w-0 p-3 cursor-grab active:cursor-grabbing"
                                         >
                                             <div className="flex items-start gap-1.5">
                                                 <GripVertical className="w-4 h-4 mt-0.5 text-on-surface-variant/60 shrink-0 hidden lg:block" aria-hidden="true" />
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-sm font-bold text-on-surface truncate">{app.role_title}</p>
+                                                    <p className="text-sm font-bold text-on-surface line-clamp-2">{app.role_title}</p>
                                                     <p className="text-sm text-on-surface-variant truncate">{app.company_name}</p>
                                                 </div>
                                             </div>
