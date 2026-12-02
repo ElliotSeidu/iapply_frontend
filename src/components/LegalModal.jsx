@@ -7,6 +7,7 @@ import {
     Cookie,
     CheckCircle2,
 } from "lucide-react";
+import { Dialog } from "./ui/Dialog";
 
 export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
     const [activeTab, setActiveTab] = useState(initialTab);
@@ -17,30 +18,29 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
         }
     }, [isOpen, initialTab]);
     
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 animate-fade-in">
-            <div className="relative w-full max-w-3xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 overflow-hidden max-h-[90vh] flex flex-col animate-scale-in">
-                {/* Header — consistent rich brand purple in both light and dark mode */}
-                <div className="bg-gradient-to-r from-[#6d28d9] via-[#5b21b6] to-[#4c1d95] px-6 py-5 text-white relative shrink-0">
+        <Dialog open={isOpen} onClose={onClose} labelledBy="legal-title" size="lg" lightDismiss>
+            <div className="flex flex-col flex-1 min-h-0">
+                {/* Header: flat brand surface */}
+                <div className="bg-primary text-on-primary px-6 py-5 relative shrink-0">
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="absolute top-4 right-4 p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-                        aria-label="Close legal modal"
+                        className="absolute top-2 inset-e-2 grid place-items-center w-11 h-11 rounded-full hover:bg-black/15 transition-colors"
+                        aria-label="Close"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <div className="flex items-center gap-2 mb-1">
-                        <ShieldCheck className="w-6 h-6 text-[#c084fc]" />
-                        <span className="font-display italic text-2xl font-bold text-white">
+                        <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+                        <h1 id="legal-title" className="font-display text-2xl font-extrabold">
                             iApply
-                        </span>
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/20 text-white font-semibold">
+                        </h1>
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/20 font-semibold">
                             Legal &amp; Trust Center
                         </span>
                     </div>
-                    <p className="text-xs text-white/80">
+                    <p className="text-sm">
                         Transparency and privacy: how we protect your career
                         data.
                     </p>
@@ -72,10 +72,12 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     ].map(({ id, label, icon: Icon }) => (
                         <button
                             key={id}
+                            type="button"
                             onClick={() => setActiveTab(id)}
-                            className={`flex items-center gap-2 px-5 py-3 text-xs md:text-sm font-semibold transition-all border-b-2 whitespace-nowrap cursor-pointer ${activeTab === id ? "border-primary text-primary bg-surface-container-lowest font-bold" : "border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/60"}`}
+                            aria-pressed={activeTab === id}
+                            className={`flex items-center gap-2 px-5 min-h-12 text-sm font-semibold transition-colors border-b-2 whitespace-nowrap ${activeTab === id ? "border-primary text-accent bg-surface-container-lowest font-bold" : "border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container"}`}
                         >
-                            <Icon className="w-4 h-4" />
+                            <Icon className="w-4 h-4" aria-hidden="true" />
                             {label}
                         </button>
                     ))}
@@ -86,18 +88,18 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     {activeTab === "privacy" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="border-b border-outline-variant/30 pb-3">
-                                <h3 className="text-lg font-bold text-on-surface">
+                                <h2 className="text-lg font-bold text-on-surface">
                                     iApply Privacy Policy
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-on-surface-variant">
                                     Last updated: August 2026
                                 </p>
                             </div>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     1. Our Core Privacy Commitment
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     iApply was built specifically to keep job
                                     application data confidential. We do{" "}
@@ -109,9 +111,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     2. Information We Collect
-                                </h4>
+                                </h3>
                                 <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-on-surface-variant">
                                     <li>
                                         <strong>Account Credentials:</strong>{" "}
@@ -133,9 +135,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     3. Data Storage &amp; Encryption
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     All communications between your browser and
                                     our application servers are encrypted using
@@ -148,9 +150,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     4. Account Deletion &amp; Data Portability
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     You have the right to permanently delete
                                     your account at any time via Settings. When
@@ -165,18 +167,18 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     {activeTab === "terms" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="border-b border-outline-variant/30 pb-3">
-                                <h3 className="text-lg font-bold text-on-surface">
+                                <h2 className="text-lg font-bold text-on-surface">
                                     Terms of Service
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-on-surface-variant">
                                     Last updated: August 2026
                                 </p>
                             </div>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     1. Acceptance of Terms
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     By accessing or creating an account on
                                     iApply, you agree to these Terms of Service.
@@ -186,9 +188,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     2. User Accounts &amp; Security
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     You are responsible for maintaining the
                                     confidentiality of your login credentials.
@@ -198,9 +200,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     3. Acceptable Use
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     You agree not to misuse the service, attempt
                                     unauthorized vulnerability scans, disrupt
@@ -210,9 +212,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     4. Service Availability
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     While we strive for 99.9% uptime and
                                     reliable data persistence, iApply is
@@ -227,9 +229,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     {activeTab === "security" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="border-b border-outline-variant/30 pb-3">
-                                <h3 className="text-lg font-bold text-on-surface">
+                                <h2 className="text-lg font-bold text-on-surface">
                                     Security &amp; Encryption Standards
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-on-surface-variant">
                                     Defense-in-depth architecture
                                 </p>
@@ -270,13 +272,13 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </div>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     Responsible Vulnerability Disclosure
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     If you discover a potential vulnerability,
                                     please reach out to our security team at{" "}
-                                    <span className="font-mono text-primary">
+                                    <span className="font-mono text-accent">
                                         security@iapply.app
                                     </span>{" "}
                                     for prompt investigation and patching.
@@ -288,18 +290,18 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     {activeTab === "cookies" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="border-b border-outline-variant/30 pb-3">
-                                <h3 className="text-lg font-bold text-on-surface">
+                                <h2 className="text-lg font-bold text-on-surface">
                                     Cookie &amp; Local Storage Policy
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-on-surface-variant">
                                     Zero tracking, zero analytics trackers
                                 </p>
                             </div>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     1. Minimal Storage Policy
-                                </h4>
+                                </h3>
                                 <p className="text-on-surface-variant text-xs md:text-sm">
                                     iApply does <strong>not</strong> use
                                     advertising cookies, marketing pixels, or
@@ -308,9 +310,9 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                             </section>
 
                             <section className="space-y-2">
-                                <h4 className="font-semibold text-primary">
+                                <h3 className="font-semibold text-accent">
                                     2. What We Store
-                                </h4>
+                                </h3>
                                 <ul className="list-disc pl-5 space-y-1 text-xs md:text-sm text-on-surface-variant">
                                     <li>
                                         <strong>
@@ -338,12 +340,12 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-6 py-2.5 bg-primary text-on-primary font-semibold text-xs md:text-sm rounded-xl shadow-md hover:bg-primary-hover transition-all cursor-pointer"
+                        className="btn btn-primary"
                     >
                         I Understand
                     </button>
                 </div>
             </div>
-        </div>
+        </Dialog>
     );
 };

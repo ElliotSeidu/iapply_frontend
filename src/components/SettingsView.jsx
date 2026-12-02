@@ -7,6 +7,7 @@ import {
     Trash2,
     Sun,
     Moon,
+    Monitor,
     LogOut,
     CheckCircle2,
     AlertCircle,
@@ -26,21 +27,32 @@ import {
     changePassword,
     deleteAccount,
     getErrorMessage,
+    requestAccountDeletionCode,
     updateProfile,
 } from "../lib/api";
 
 export const SettingsView = ({
     isDarkMode,
     onToggleDarkMode,
+    themePreference,
+    onSetTheme,
     onLogout,
     onOpenLegal,
 }) => {
-    const { user, setUser, logout } = useAuth();
+    // themePreference: "light" | "dark" | null (follow system). Falls back to the two-state toggle.
+    const themeChoice = onSetTheme ? (themePreference ?? null) : isDarkMode ? "dark" : "light";
+    const chooseTheme = (value) => {
+        if (onSetTheme) onSetTheme(value);
+        else if ((value === "dark") !== isDarkMode) onToggleDarkMode?.();
+    };
+    const { user, setUser, logout, login } = useAuth();
     const [profileSuccess, setProfileSuccess] = useState(false);
     const [profileError, setProfileError] = useState(null);
     const [passwordSuccess, setPasswordSuccess] = useState(false);
     const [passwordError, setPasswordError] = useState(null);
     const [deleteError, setDeleteError] = useState(null);
+    const [deleteCodeSending, setDeleteCodeSending] = useState(false);
+    const [deleteCodeSentMsg, setDeleteCodeSentMsg] = useState(null);
 
     const profileForm = useForm({
         resolver: zodResolver(profileSchema),
@@ -49,6 +61,14 @@ export const SettingsView = ({
             last_name: user?.last_name ?? "",
         },
     });
+    const resetProfileForm = profileForm.reset;
+
+    React.useEffect(() => {
+        resetProfileForm({
+            first_name: user?.first_name ?? "",
+            last_name: user?.last_name ?? "",
+        });
+    }, [resetProfileForm, user?.first_name, user?.last_name]);
 
     const passwordForm = useForm({
         resolver: zodResolver(changePasswordSchema),
@@ -82,8 +102,19 @@ export const SettingsView = ({
         setPasswordSuccess(false);
         try {
             await changePassword(values);
-            setPasswordSuccess(true);
             passwordForm.reset();
+            // The server revokes every refresh token of the account on a password change,
+            // including this session's. Sign in again with the new password so this device
+            // stays signed in instead of being logged out the next time the access token expires.
+            try {
+                await login(user.email, values.new_password);
+                setPasswordSuccess(true);
+            } catch {
+                setPasswordError(
+                    "Your password was updated, but we could not keep you signed in. Please sign in again."
+                );
+                await logout({ revoke: false });
+            }
         } catch (err) {
             setPasswordError(
                 getErrorMessage(
@@ -106,28 +137,58 @@ export const SettingsView = ({
         return () => clearTimeout(timer);
     }, [passwordSuccess]);
 
-    const onDeleteSubmit = deleteForm.handleSubmit(async (values) => {
+    const handleRequestDeleteCode = async () => {
         setDeleteError(null);
+        setDeleteCodeSentMsg(null);
+        setDeleteCodeSending(true);
         try {
-            await deleteAccount(values.password ?? "");
-            await logout();
+            const data = await requestAccountDeletionCode();
+            setDeleteCodeSentMsg(
+                data?.message ||
+                    "Verification code sent to your email. Enter it below within 10 minutes."
+            );
         } catch (err) {
             setDeleteError(
                 getErrorMessage(
                     err,
-                    "Could not delete your account. Check your password."
+                    "Could not send a verification code. Please try again."
+                )
+            );
+        } finally {
+            setDeleteCodeSending(false);
+        }
+    };
+
+    const onDeleteSubmit = deleteForm.handleSubmit(async (values) => {
+        setDeleteError(null);
+        try {
+            const payload = isGoogleOnly
+                ? { code: (values.code || "").trim() }
+                : { password: values.password ?? "" };
+            await deleteAccount(payload);
+            await logout({ revoke: false });
+        } catch (err) {
+            setDeleteError(
+                getErrorMessage(
+                    err,
+                    isGoogleOnly
+                        ? "Could not delete your account. Check your code and try again."
+                        : "Could not delete your account. Check your password."
                 )
             );
         }
     });
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6 pb-20 md:pb-6 animate-fade-in">
+        <div className="max-w-2xl mx-auto space-y-6">
+            <h1 className="font-display text-(length:--text-title) font-extrabold text-on-surface">
+                Settings
+            </h1>
             {/* Account Profile */}
-            <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-xs border border-outline-variant/20">
+            <section className="card p-5 sm:p-6">
                 <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <User className="w-4 h-4 text-primary" />
+                        <User className="w-4 h-4 text-accent" />
                     </div>
                     <div>
                         <h2 className="font-bold text-base text-on-surface">
@@ -140,11 +201,11 @@ export const SettingsView = ({
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-on-surface-variant mb-4 bg-surface-container-low rounded-xl px-3.5 py-2.5 border border-outline-variant/20">
-                    <Mail className="w-4 h-4 text-primary shrink-0" />
+                    <Mail className="w-4 h-4 text-accent shrink-0" />
                     <span className="font-semibold text-on-surface">
                         {user?.email}
                     </span>
-                    <span className="text-outline text-[11px]">
+                    <span className="text-outline text-xs">
                         (verified email address)
                     </span>
                 </div>
@@ -155,14 +216,14 @@ export const SettingsView = ({
                     noValidate
                 >
                     {profileError && (
-                        <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs sm:text-sm flex items-center gap-2 animate-shake">
+                        <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2 animate-shake">
                             <AlertCircle className="w-4 h-4 shrink-0" />{" "}
                             {profileError}
                         </div>
                     )}
 
                     {profileSuccess && (
-                        <div className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                        <div role="status" className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 shrink-0" />{" "}
                             Profile updated successfully.
                         </div>
@@ -204,7 +265,7 @@ export const SettingsView = ({
                     <button
                         type="submit"
                         disabled={profileForm.formState.isSubmitting}
-                        className="px-5 py-2.5 bg-primary text-on-primary text-xs sm:text-sm font-bold rounded-xl shadow-xs hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                        className="btn btn-primary"
                     >
                         {profileForm.formState.isSubmitting && (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -215,46 +276,51 @@ export const SettingsView = ({
             </section>
 
             {/* Preferences */}
-            <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-xs border border-outline-variant/20">
-                <h2 className="font-bold text-base text-on-surface mb-1">
+            <section className="card p-5 sm:p-6" aria-labelledby="appearance-h">
+                <h2 id="appearance-h" className="font-bold text-base text-on-surface mb-1">
                     Display &amp; Appearance
                 </h2>
-                <p className="text-xs text-on-surface-variant mb-4">
-                    Choose your preferred workspace aesthetic
+                <p className="text-sm text-on-surface-variant mb-4">
+                    Match your device, or pick a theme. Your choice is remembered on this device.
                 </p>
 
-                <div className="flex items-center justify-between p-3.5 bg-surface-container-low rounded-xl border border-outline-variant/20">
-                    <div className="flex items-center gap-2.5 text-sm font-semibold text-on-surface">
-                        {isDarkMode ? (
-                            <Moon className="w-4.5 h-4.5 text-primary" />
-                        ) : (
-                            <Sun className="w-4.5 h-4.5 text-amber-500" />
-                        )}
-                        <span>
-                            {isDarkMode
-                                ? "Dark Mode"
-                                : "Light Mode"}
-                        </span>
+                <fieldset>
+                    <legend className="sr-only">Theme</legend>
+                    <div className="grid grid-cols-3 gap-2">
+                        {[
+                            { id: "system", value: null, label: "System", Icon: Monitor },
+                            { id: "light", value: "light", label: "Light", Icon: Sun },
+                            { id: "dark", value: "dark", label: "Dark", Icon: Moon },
+                        ].map(({ id, value, label, Icon }) => {
+                            const selected = themeChoice === value;
+                            return (
+                                <label
+                                    key={id}
+                                    className={`relative flex flex-col items-center justify-center gap-1.5 min-h-20 rounded-xl border-2 text-sm font-semibold cursor-pointer transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus) ${selected ? "border-primary bg-primary-container text-on-primary-container" : "border-outline-variant text-on-surface-variant hover:bg-surface-container"}`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="theme"
+                                        value={id}
+                                        checked={selected}
+                                        onChange={() => chooseTheme(value)}
+                                        className="sr-only"
+                                    />
+                                    <Icon className="w-5 h-5" aria-hidden="true" />
+                                    {label}
+                                    {selected && <CheckCircle2 className="w-4 h-4 absolute top-1.5 inset-e-1.5" aria-hidden="true" />}
+                                </label>
+                            );
+                        })}
                     </div>
-                    
-                    <button
-                        type="button"
-                        onClick={onToggleDarkMode}
-                        className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${isDarkMode ? "bg-primary" : "bg-outline-variant"}`}
-                        aria-label="Toggle theme"
-                    >
-                        <span
-                            className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${isDarkMode ? "translate-x-6" : "translate-x-0"}`}
-                        />
-                    </button>
-                </div>
+                </fieldset>
             </section>
 
             {/* Security & Password */}
-            <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-xs border border-outline-variant/20">
+            <section className="card p-5 sm:p-6">
                 <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <Lock className="w-4 h-4 text-primary" />
+                        <Lock className="w-4 h-4 text-accent" />
                     </div>
                     <div>
                         <h2 className="font-bold text-base text-on-surface">
@@ -282,13 +348,13 @@ export const SettingsView = ({
                     noValidate
                 >
                     {passwordError && (
-                        <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                        <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2">
                             <AlertCircle className="w-4 h-4 shrink-0" />{" "}
                             {passwordError}
                         </div>
                     )}
                     {passwordSuccess && (
-                        <div className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                        <div role="status" className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 shrink-0" />{" "}
                             Password changed successfully.
                         </div>
@@ -353,7 +419,7 @@ export const SettingsView = ({
                     <button
                         type="submit"
                         disabled={passwordForm.formState.isSubmitting}
-                        className="px-5 py-2.5 bg-primary text-on-primary text-xs sm:text-sm font-bold rounded-xl shadow-xs hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                        className="btn btn-primary"
                     >
                         {passwordForm.formState.isSubmitting && (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -376,7 +442,7 @@ export const SettingsView = ({
                         <button
                             type="button"
                             onClick={() => onOpenLegal("privacy")}
-                            className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-accent transition-colors cursor-pointer"
                         >
                             <ShieldCheck className="w-3.5 h-3.5" /> Privacy
                             Policy &amp; Data Rights
@@ -402,27 +468,95 @@ export const SettingsView = ({
                     noValidate
                 >
                     {deleteError && (
-                        <div className="p-3 bg-error-container text-on-error-container rounded-xl text-xs flex items-center gap-2">
+                        <div
+                            role="alert"
+                            className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2"
+                        >
                             <AlertCircle className="w-4 h-4 shrink-0" />{" "}
                             {deleteError}
                         </div>
                     )}
-                    {!isGoogleOnly && (
-                    <FormField
-                        label="Enter your password to confirm deletion"
-                        required
-                        error={deleteForm.formState.errors.password?.message}
-                    >
-                        <input
-                            type="password"
-                            autoComplete="current-password"
-                            className={inputClass(
-                                !!deleteForm.formState.errors.password,
-                                false
+                    {isGoogleOnly ? (
+                        <div className="space-y-3">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={handleRequestDeleteCode}
+                                    disabled={
+                                        deleteCodeSending ||
+                                        deleteForm.formState.isSubmitting
+                                    }
+                                    className="btn btn-ghost"
+                                >
+                                    {deleteCodeSending ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                        <Mail className="w-3.5 h-3.5 text-accent" />
+                                    )}
+                                    {deleteCodeSending
+                                        ? "Sending code…"
+                                        : "Send Deletion Code"}
+                                </button>
+                                <span className="text-xs text-on-surface-variant">
+                                    We&apos;ll email a 6-digit confirmation code
+                                    to {user?.email}.
+                                </span>
+                            </div>
+                            {deleteCodeSentMsg && (
+                                <div
+                                    role="status"
+                                    className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2"
+                                >
+                                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                    <span>{deleteCodeSentMsg}</span>
+                                </div>
                             )}
-                            {...deleteForm.register("password")}
-                        />
-                    </FormField>
+                            <FormField
+                                label="6-Digit Email Code"
+                                required
+                                error={deleteForm.formState.errors.code?.message}
+                            >
+                                <input
+                                    id="delete-account-code"
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={6}
+                                    autoComplete="one-time-code"
+                                    placeholder="123456"
+                                    aria-label="6-Digit Email Code"
+                                    aria-invalid={
+                                        !!deleteForm.formState.errors.code
+                                    }
+                                    className={inputClass(
+                                        !!deleteForm.formState.errors.code,
+                                        false
+                                    )}
+                                    {...deleteForm.register("code")}
+                                />
+                            </FormField>
+                        </div>
+                    ) : (
+                        <FormField
+                            label="Enter your password to confirm deletion"
+                            required
+                            error={
+                                deleteForm.formState.errors.password?.message
+                            }
+                        >
+                            <input
+                                type="password"
+                                autoComplete="current-password"
+                                aria-label="Enter your password to confirm deletion"
+                                aria-invalid={
+                                    !!deleteForm.formState.errors.password
+                                }
+                                className={inputClass(
+                                    !!deleteForm.formState.errors.password,
+                                    false
+                                )}
+                                {...deleteForm.register("password")}
+                            />
+                        </FormField>
                     )}
                     <FormField
                         label='Type "DELETE" in capital letters'
@@ -433,6 +567,10 @@ export const SettingsView = ({
                     >
                         <input
                             type="text"
+                            aria-label='Type "DELETE" in capital letters'
+                            aria-invalid={
+                                !!deleteForm.formState.errors.confirmation
+                            }
                             className={inputClass(
                                 !!deleteForm.formState.errors.confirmation,
                                 false
@@ -443,7 +581,7 @@ export const SettingsView = ({
                     <button
                         type="submit"
                         disabled={deleteForm.formState.isSubmitting}
-                        className="px-5 py-2.5 bg-error text-white text-xs font-bold rounded-xl hover:bg-error-hover transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                        className="btn btn-danger"
                     >
                         {deleteForm.formState.isSubmitting && (
                             <Loader2 className="w-4 h-4 animate-spin" />

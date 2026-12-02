@@ -11,7 +11,7 @@ import { jwtDecode } from "jwt-decode";
 import {
     API_BASE_URL,
     fetchMe,
-    getErrorMessage,
+    googleLoginRequest,
     loginRequest,
     logoutRequest,
     registerRequest,
@@ -38,9 +38,11 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [isInitializing, setIsInitializing] = useState(true);
     const bootRan = useRef(false);
-    const logout = useCallback(async () => {
+    // revoke:false is for when the server has already invalidated the session (account deleted,
+    // password changed): skipping the call avoids a pointless 401 and console error.
+    const logout = useCallback(async ({ revoke = true } = {}) => {
         const refresh = getRefreshToken();
-        if (refresh) {
+        if (revoke && refresh) {
             try {
                 // Best-effort: blacklist the refresh token server-side so a copy that may
                 // have leaked (e.g. via a browser history tool or shared machine) is dead too.
@@ -53,11 +55,12 @@ export function AuthProvider({ children }) {
         clearTokens();
         setUser(null);
         if ("caches" in window) {
-            caches.keys().then(names => {
-                for (let name of names) {
-                    caches.delete(name);
-                }
-            });
+            try {
+                const names = await caches.keys();
+                await Promise.all(names.map((name) => caches.delete(name)));
+            } catch {
+                // Ignore Cache Storage errors in restricted browsing contexts.
+            }
         }
     }, []);
 
@@ -84,6 +87,9 @@ export function AuthProvider({ children }) {
                     `${API_BASE_URL}/account/login/refresh/`,
                     {
                         refresh,
+                    },
+                    {
+                        timeout: 8_000,
                     }
                 );
                 setAccessToken(data.access);
@@ -119,6 +125,16 @@ export function AuthProvider({ children }) {
         [refreshUser]
     );
 
+    const loginWithGoogle = useCallback(
+        async (credential) => {
+            const data = await googleLoginRequest(credential);
+            setAccessToken(data.access);
+            setRefreshToken(data.refresh);
+            await refreshUser();
+        },
+        [refreshUser]
+    );
+
     const register = useCallback(async (payload) => {
         // Trigger verification email/code send. Actual account is created on verification.
         await registerRequest(payload);
@@ -129,6 +145,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: !!user,
         isInitializing,
         login,
+        loginWithGoogle,
         register,
         logout,
         refreshUser,
@@ -145,4 +162,3 @@ export function useAuth() {
     return ctx;
 }
 
-export { getErrorMessage };

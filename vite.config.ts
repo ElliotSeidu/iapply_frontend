@@ -1,6 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -10,13 +9,12 @@ export default defineConfig(() => ({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icons/*.png'],
       manifest: {
         name: 'iApply – Job Application Tracker',
         short_name: 'iApply',
         description: 'Track every job application, interview, and offer — all in one secure pipeline.',
         theme_color: '#6d28d9',
-        background_color: '#f5f3ff',
+        background_color: '#fbfaff',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -51,13 +49,18 @@ export default defineConfig(() => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        navigateFallbackDenylist: [/^\/account\//, /^\/tracker\//, /^\/admin\//],
+        runtimeCaching: [
+          {
+            urlPattern: /\/(account|tracker|admin)\//,
+            handler: 'NetworkOnly',
+          },
+        ],
       },
     }),
   ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, '.'),
-    },
+  build: {
+    sourcemap: false,
   },
   server: {
     port: 3000,
@@ -69,6 +72,7 @@ export default defineConfig(() => ({
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     },
   },
 }));

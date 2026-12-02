@@ -8,7 +8,7 @@ import {
 } from "./tokenStore";
 
 const rawBaseUrl =
-    import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+    import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8001";
 
 if (
     typeof window !== "undefined" &&
@@ -22,7 +22,7 @@ if (
 }
 export const API_BASE_URL = rawBaseUrl;
 
-export const api = axios.create({
+const api = axios.create({
     baseURL: API_BASE_URL,
     timeout: 12000,
     // 12 seconds timeout to prevent pending requests hanging indefinitely
@@ -54,7 +54,7 @@ async function performRefresh() {
                 refresh,
             },
             {
-                timeout: 8000,
+                timeout: 8_000,
             }
         );
         setAccessToken(data.access);
@@ -73,7 +73,9 @@ api.interceptors.response.use(
         const status = error.response?.status;
 
         // Never try to "refresh" the refresh call itself, and never retry more than once.
-        const isAuthEndpoint = original?.url?.includes("/account/login");
+        const isAuthEndpoint =
+            original?.url?.includes("/account/login") ||
+            original?.url?.includes("/account/google");
         if (
             status === 401 &&
             original &&
@@ -158,6 +160,15 @@ export async function loginRequest(email, password) {
     return data;
 }
 
+export async function googleLoginRequest(credential) {
+    const { data } = await axios.post(
+        `${API_BASE_URL}/account/google/`,
+        { credential },
+        { timeout: 12000 }
+    );
+    return data;
+}
+
 
 export async function requestPasswordReset(email) {
     const { data } = await api.post("/account/password-reset/request/", {
@@ -187,11 +198,17 @@ export async function updateProfile(payload) {
 export async function changePassword(payload) {
     await api.patch("/account/change-password/", payload);
 }
-export async function deleteAccount(password) {
+export async function requestAccountDeletionCode() {
+    const { data } = await api.post("/account/delete-account/request/", {});
+    return data;
+}
+export async function deleteAccount(payloadOrPassword) {
+    const payload =
+        typeof payloadOrPassword === "string"
+            ? { password: payloadOrPassword }
+            : payloadOrPassword || {};
     await api.delete("/account/delete-account/", {
-        data: {
-            password,
-        },
+        data: payload,
     });
 }
 export async function logoutRequest(refresh) {
@@ -201,10 +218,6 @@ export async function logoutRequest(refresh) {
 }
 
 // --- Applications ---------------------------------------------------------------
-
-function unwrapList(data) {
-    return Array.isArray(data) ? data : data.results;
-}
 
 // Safety cap: prevent an infinite loop if the backend returns a malformed
 // or unexpected "next" field (e.g. during a migration or bad deployment).
@@ -239,7 +252,7 @@ export async function listApplications() {
     return fetchAllPages("/tracker/applications/");
 }
 
-export async function getApplication(id) {
+async function getApplication(id) {
     const { data } = await api.get(`/tracker/applications/${id}/`);
     return data;
 }
@@ -264,11 +277,6 @@ export async function logStatusChange(id, status, notes = "") {
         notes,
     });
     return getApplication(id);
-}
-
-export async function listStaleApplications() {
-    const { data } = await api.get("/tracker/applications/stale/");
-    return unwrapList(data);
 }
 
 // --- Reminders --------------------------------------------------------------------

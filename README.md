@@ -16,7 +16,7 @@ Django REST Framework + SimpleJWT backend.
 ```bash
 npm install
 cp .env.example .env
-# edit .env if your backend isn't running on http://127.0.0.1:8000
+# edit .env if your backend isn't running on http://127.0.0.1:8001 (the dev API port; it was 8000 before the port change)
 npm run dev
 ```
 

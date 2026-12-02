@@ -3,23 +3,25 @@ import {
     Plus,
     Search,
     Trash2,
-    Building2,
     Clock3,
     ChevronRight,
     Briefcase,
+    AlertCircle,
+    X,
 } from "lucide-react";
 import { useData } from "../context/DataContext";
 import { getErrorMessage } from "../lib/api";
 import { CHANNEL_LABELS, STATUS_LABELS, STATUS_ORDER } from "../types/api";
+import { StatusBadge } from "./ui/Status";
 
-const STATUS_BADGE = {
-    applied: "bg-primary-container text-on-primary-container",
-    oa: "bg-tertiary-container text-on-tertiary-container",
-    interview: "bg-secondary-container text-on-secondary-container",
-    offer: "bg-success-container text-on-success-container",
-    rejected: "bg-error-container text-on-error-container",
-    withdrawn: "bg-surface-container-high text-on-surface-variant",
-};
+// Parse YYYY-MM-DD as a local calendar date (no timezone off-by-one).
+function formatLocalDate(isoDate) {
+    const parts = (isoDate || "").split("-").map(Number);
+    if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+        return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString();
+    }
+    return isoDate;
+}
 
 export const ApplicationsView = ({
     onSelectApplication,
@@ -30,6 +32,7 @@ export const ApplicationsView = ({
     const { applications, removeApplication } = useData();
     const [statusFilter, setStatusFilter] = useState("all");
     const [pendingDeleteId, setPendingDeleteId] = useState(null);
+    const [listError, setListError] = useState(null);
 
     const filtered = useMemo(() => {
         const q = searchQuery.toLowerCase().trim();
@@ -44,158 +47,163 @@ export const ApplicationsView = ({
         });
     }, [applications, searchQuery, statusFilter]);
 
+    const counts = useMemo(() => {
+        const c = {};
+        applications.forEach((a) => {
+            c[a.current_status] = (c[a.current_status] ?? 0) + 1;
+        });
+        return c;
+    }, [applications]);
+
     const handleDelete = async (id) => {
         if (pendingDeleteId !== id) {
             setPendingDeleteId(id);
             return;
         }
+        setListError(null);
         try {
             await removeApplication(id);
         } catch (error) {
-            alert(getErrorMessage(error, "Failed to delete application."));
+            setListError(getErrorMessage(error, "Failed to delete application."));
         } finally {
             setPendingDeleteId(null);
         }
     };
 
+    const chip = (active) =>
+        `inline-flex items-center min-h-11 px-3.5 text-sm font-semibold rounded-full border transition-colors ${
+            active
+                ? "bg-primary text-on-primary border-primary"
+                : "bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container"
+        }`;
+
     return (
-        <div className="space-y-4 pb-20 md:pb-6 animate-fade-in">
-            {/* Header Bar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl shadow-xs border border-outline-variant/20 animate-slide-up">
+        <div className="space-y-4">
+            <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-xl font-bold text-on-surface">
-                        All Applications
-                    </h2>
-                    <p className="text-xs text-on-surface-variant">
-                        {filtered.length} of {applications.length} applications
-                        shown
+                    <h1 className="font-display text-(length:--text-title) font-extrabold text-on-surface">
+                        All applications
+                    </h1>
+                    <p className="text-sm text-on-surface-variant" aria-live="polite">
+                        {filtered.length} of {applications.length} shown
                     </p>
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                    <div className="relative flex-1 sm:w-64">
-                        <Search className="w-4 h-4 absolute left-3 top-2.5 text-outline" />
+                    <div className="relative flex-1 sm:w-72">
+                        <label htmlFor="list-search" className="sr-only">
+                            Filter applications by company or role
+                        </label>
+                        <Search aria-hidden="true" className="w-4 h-4 absolute inset-s-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
                         <input
-                            type="text"
+                            id="list-search"
+                            type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search company or role…"
-                            className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-surface-container-low border border-outline-variant/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 text-on-surface transition-all"
+                            placeholder="Search company or roleâ€¦"
+                            autoComplete="off"
+                            className="w-full min-h-11 ps-10 pe-3 text-base bg-surface-container-low border border-outline-variant rounded-xl text-on-surface placeholder:text-on-surface-variant/80"
                         />
                     </div>
 
-                    <button
-                        onClick={onOpenAddModal}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary text-xs sm:text-sm font-bold rounded-xl shadow-xs hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 cursor-pointer"
-                    >
-                        <Plus className="w-4 h-4" />{" "}
+                    <button type="button" onClick={onOpenAddModal} className="btn btn-primary shrink-0" aria-label="Add application">
+                        <Plus className="w-4 h-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Add</span>
                     </button>
                 </div>
             </div>
 
-            {/* Filter Chips */}
-            <div className="flex gap-1.5 flex-wrap">
-                <button
-                    onClick={() => setStatusFilter("all")}
-                    className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all cursor-pointer ${statusFilter === "all" ? "bg-primary text-on-primary border-primary shadow-xs" : "bg-surface-container-low text-on-surface-variant border-outline-variant/30 hover:bg-surface-container"}`}
-                >
+            <div role="group" aria-label="Filter by status" className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap">
+                <button type="button" aria-pressed={statusFilter === "all"} onClick={() => setStatusFilter("all")} className={`${chip(statusFilter === "all")} shrink-0`}>
                     All ({applications.length})
                 </button>
-                {STATUS_ORDER.map((s) => {
-                    const count = applications.filter(
-                        (a) => a.current_status === s
-                    ).length;
-                    
-                    return (
-                        <button
-                            key={s}
-                            onClick={() => setStatusFilter(s)}
-                            className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all cursor-pointer ${statusFilter === s ? "bg-primary text-on-primary border-primary shadow-xs" : "bg-surface-container-low text-on-surface-variant border-outline-variant/30 hover:bg-surface-container"}`}
-                        >
-                            {STATUS_LABELS[s]} ({count})
-                        </button>
-                    );
-                })}
+                {STATUS_ORDER.map((s) => (
+                    <button key={s} type="button" aria-pressed={statusFilter === s} onClick={() => setStatusFilter(s)} className={`${chip(statusFilter === s)} shrink-0`}>
+                        {STATUS_LABELS[s]} ({counts[s] ?? 0})
+                    </button>
+                ))}
             </div>
 
-            {/* Applications List */}
-            <div className="bg-surface-container-lowest rounded-2xl shadow-xs border border-outline-variant/20 overflow-hidden">
+            {listError && (
+                <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="flex-1">{listError}</span>
+                    <button type="button" onClick={() => setListError(null)} aria-label="Dismiss error" className="grid place-items-center w-9 h-9 rounded-full hover:bg-black/10">
+                        <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
+            <div className="card overflow-hidden">
                 {filtered.length === 0 ? (
                     <div className="p-12 text-center space-y-3">
-                        <div className="w-12 h-12 mx-auto rounded-2xl bg-surface-container text-on-surface-variant flex items-center justify-center">
-                            <Briefcase className="w-6 h-6 text-outline" />
+                        <div className="w-14 h-14 mx-auto rounded-2xl bg-surface-container text-on-surface-variant grid place-items-center">
+                            <Briefcase className="w-7 h-7" aria-hidden="true" />
                         </div>
-                        <p className="text-sm font-semibold text-on-surface">
-                            No applications match your search
+                        <p className="text-base font-semibold text-on-surface">
+                            {applications.length === 0 ? "No applications yet" : "No applications match"}
                         </p>
-                        <p className="text-xs text-on-surface-variant max-w-xs mx-auto">
-                            Try adjusting your search query or status filter to
-                            see other opportunities.
+                        <p className="text-sm text-on-surface-variant max-w-xs mx-auto">
+                            {applications.length === 0
+                                ? "Add your first application to start your pipeline."
+                                : "Try a different search or status filter."}
                         </p>
                     </div>
                 ) : (
-                    <div className="divide-y divide-outline-variant/20">
+                    <ul className="divide-y divide-outline-variant">
                         {filtered.map((app) => (
-                            <div
-                                key={app.id}
-                                className="flex items-center gap-3.5 p-4 sm:p-5 hover:bg-surface-container-low transition-all cursor-pointer group"
-                                onClick={() => onSelectApplication(app)}
-                            >
-                                <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                    <Building2 className="w-5 h-5 text-primary" />
-                                </div>
-
-                                <div className="min-w-0 flex-1 space-y-0.5">
-                                    <p className="text-sm font-bold text-on-surface truncate group-hover:text-primary transition-colors">
-                                        {app.role_title}
-                                    </p>
-                                    <p className="text-xs text-on-surface-variant truncate font-medium">
-                                        {app.company_name} ·{" "}
-                                        {CHANNEL_LABELS[app.channel]}
-                                    </p>
-                                </div>
-
-                                <div className="hidden sm:flex items-center gap-2 text-xs text-on-surface-variant shrink-0 font-medium">
-                                    {app.is_stale && (
-                                        <span className="flex items-center gap-1 text-tertiary font-bold px-2 py-0.5 rounded bg-tertiary-container/30">
-                                            <Clock3 className="w-3.5 h-3.5" />{" "}
-                                            {app.days_since_applied}d stale
-                                        </span>
-                                    )}
-                                    <span className="text-on-surface-variant">
-                                        {new Date(
-                                            app.date_applied
-                                        ).toLocaleDateString()}
-                                    </span>
-                                </div>
-
-                                <span
-                                    className={`text-xs font-bold px-3 py-1 rounded-full shrink-0 ${STATUS_BADGE[app.current_status]}`}
+                            <li key={app.id} className="flex items-stretch group">
+                                <button
+                                    type="button"
+                                    onClick={() => onSelectApplication(app)}
+                                    className="grid flex-1 min-w-0 grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_auto] items-center gap-x-3.5 gap-y-1.5 ps-4 sm:ps-5 py-3.5 text-start hover:bg-surface-container-low transition-colors"
                                 >
-                                    {STATUS_LABELS[app.current_status]}
-                                </span>
+                                    <span aria-hidden="true" className="row-span-2 sm:row-span-1 w-10 h-10 rounded-xl bg-primary-container text-on-primary-container grid place-items-center shrink-0 font-display font-bold">
+                                        {app.company_name.charAt(0).toUpperCase()}
+                                    </span>
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-on-surface truncate">{app.role_title}</span>
+                                        <span className="block text-sm text-on-surface-variant truncate">
+                                            {app.company_name} · {CHANNEL_LABELS[app.channel]}
+                                        </span>
+                                    </span>
+                                    <span className="col-start-2 sm:col-start-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-on-surface-variant">
+                                        {app.is_stale && (
+                                            <span className="badge bg-tertiary-container text-on-tertiary-container">
+                                                <Clock3 className="w-3.5 h-3.5" aria-hidden="true" />
+                                                {app.days_since_applied}d stale
+                                            </span>
+                                        )}
+                                        <span>{formatLocalDate(app.date_applied)}</span>
+                                        <StatusBadge status={app.current_status} />
+                                    </span>
+                                    <ChevronRight className="w-4 h-4 text-on-surface-variant hidden sm:block" aria-hidden="true" />
+                                </button>
 
                                 <button
                                     type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDelete(app.id);
-                                    }}
-                                    className={`p-2 rounded-xl transition-all shrink-0 cursor-pointer ${pendingDeleteId === app.id ? "bg-error text-white shadow-sm" : "text-outline hover:text-error hover:bg-error-container/30"}`}
-                                    title={
+                                    onClick={() => handleDelete(app.id)}
+                                    onBlur={() => pendingDeleteId === app.id && setPendingDeleteId(null)}
+                                    aria-label={
                                         pendingDeleteId === app.id
-                                            ? "Click again to confirm delete"
-                                            : "Delete"
+                                            ? `Confirm delete ${app.role_title} at ${app.company_name}`
+                                            : `Delete ${app.role_title} at ${app.company_name}`
                                     }
+                                    className={`shrink-0 min-w-12 px-3 grid place-items-center text-sm font-bold transition-colors ${
+                                        pendingDeleteId === app.id
+                                            ? "bg-error text-on-error"
+                                            : "text-on-surface-variant hover:text-error hover:bg-error-container"
+                                    }`}
                                 >
-                                    <Trash2 className="w-4 h-4" />
+                                    {pendingDeleteId === app.id ? (
+                                        <span>Confirm</span>
+                                    ) : (
+                                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                    )}
                                 </button>
-
-                                <ChevronRight className="w-4 h-4 text-outline hidden md:block group-hover:translate-x-0.5 transition-transform" />
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </div>
         </div>

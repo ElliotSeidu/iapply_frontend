@@ -8,39 +8,19 @@ import {
     Calendar,
     Check,
     AlertTriangle,
+    AlertCircle,
+    Loader2,
     Inbox,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Dialog } from "./ui/Dialog";
 import { useData } from "../context/DataContext";
+import { getErrorMessage } from "../lib/api";
 
-const backdropVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.2 } },
-    exit: { opacity: 0, transition: { duration: 0.18 } },
-};
-
-const drawerVariants = {
-    hidden: { x: "100%", opacity: 0.6 },
-    visible: {
-        x: 0,
-        opacity: 1,
-        transition: { type: "spring", stiffness: 340, damping: 32 },
-    },
-    exit: {
-        x: "100%",
-        opacity: 0.4,
-        transition: { duration: 0.22, ease: "easeIn" },
-    },
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: (i) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.04, duration: 0.2 },
-    }),
-};
+const FILTERS = [
+    { id: "all", label: "All", icon: Inbox },
+    { id: "reminders", label: "Reminders", icon: BellRing },
+    { id: "stale", label: "Stale", icon: AlertTriangle },
+];
 
 export const NotificationDrawer = ({
     isOpen,
@@ -51,14 +31,16 @@ export const NotificationDrawer = ({
 
     const [activeTab, setActiveTab] = useState("all");
     const [completingId, setCompletingId] = useState(null);
+    const [isMarkingAll, setIsMarkingAll] = useState(false);
+    const [drawerError, setDrawerError] = useState(null);
+    const [announce, setAnnounce] = useState("");
 
-    // Get stale applications
     const staleApps = useMemo(
         () => applications.filter((a) => a.is_stale),
         [applications]
     );
 
-    // Get active reminders (not done, within next 7 days)
+    // Active reminders: not done, due within the next 7 days
     const activeReminders = useMemo(() => {
         const now = Date.now();
         return reminders
@@ -73,8 +55,14 @@ export const NotificationDrawer = ({
 
     const handleMarkDone = async (reminderId) => {
         setCompletingId(reminderId);
+        setDrawerError(null);
         try {
             await editReminder(reminderId, { is_done: true });
+            setAnnounce("Reminder marked as done");
+        } catch (err) {
+            setDrawerError(
+                getErrorMessage(err, "Could not mark reminder as done.")
+            );
         } finally {
             setCompletingId(null);
         }
@@ -82,237 +70,214 @@ export const NotificationDrawer = ({
 
     const handleMarkAllDone = async () => {
         const ids = activeReminders.map((r) => r.id);
-        if (!ids.length) return;
-        for (const id of ids) {
-            await editReminder(id, { is_done: true });
+        if (!ids.length || isMarkingAll) return;
+        setIsMarkingAll(true);
+        setDrawerError(null);
+        try {
+            for (const id of ids) {
+                await editReminder(id, { is_done: true });
+            }
+            setAnnounce("All reminders marked as done");
+        } catch (err) {
+            setDrawerError(
+                getErrorMessage(err, "Could not mark all reminders as done.")
+            );
+        } finally {
+            setIsMarkingAll(false);
         }
     };
 
     const totalCount = staleApps.length + activeReminders.length;
+    const counts = {
+        all: totalCount,
+        reminders: activeReminders.length,
+        stale: staleApps.length,
+    };
 
     const filteredReminders = activeTab === "stale" ? [] : activeReminders;
     const filteredStale = activeTab === "reminders" ? [] : staleApps;
-
     const isDisplayEmpty =
         filteredReminders.length === 0 && filteredStale.length === 0;
 
-    const allItems = [
-        ...filteredReminders.map((r) => ({ type: "reminder", data: r })),
-        ...filteredStale.map((a) => ({ type: "stale", data: a })),
-    ];
-
     return (
-        <AnimatePresence>
-            {isOpen && (
-                <>
-                    {/* Backdrop */}
-                    <motion.div
-                        key="notif-backdrop"
-                        variants={backdropVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        className="fixed inset-0 bg-black/50 z-40"
-                        onClick={onClose}
-                    />
+        <Dialog
+            open={isOpen}
+            onClose={onClose}
+            variant="drawer"
+            lightDismiss
+            labelledBy="notif-title"
+        >
+            <div className="flex items-center justify-between ps-5 pe-3 py-3 border-b border-outline-variant shrink-0">
+                <div className="flex items-center gap-3">
+                    <div className="relative">
+                        <BellRing className="h-6 w-6 text-on-surface" aria-hidden="true" />
+                    </div>
+                    <div>
+                        <h1 id="notif-title" className="text-base font-bold text-on-surface">
+                            Notifications
+                        </h1>
+                        <p className="text-sm text-on-surface-variant">
+                            {totalCount > 0
+                                ? `${totalCount} need${totalCount === 1 ? "s" : ""} your attention`
+                                : "Your latest follow-ups"}
+                        </p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close notifications"
+                    className="grid place-items-center w-11 h-11 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors"
+                >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+            </div>
 
-                    {/* Drawer */}
-                    <motion.div
-                        key="notif-drawer"
-                        variants={drawerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        className="fixed right-0 top-0 h-full w-full max-w-[400px] bg-surface z-50 shadow-2xl flex flex-col"
-                    >
-                        {/* Header */}
-                        <div className="flex items-center justify-between p-4 border-b border-outline-variant">
-                            <div className="flex items-center gap-3">
-                                <div className="relative">
-                                    <BellRing className="h-6 w-6 text-on-surface" />
-                                    {totalCount > 0 && (
-                                        <motion.span
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-on-primary flex items-center justify-center"
-                                        >
-                                            {totalCount}
-                                        </motion.span>
-                                    )}
-                                </div>
-                                <div>
-                                    <h2 className="text-base font-bold text-on-surface">
-                                        Notifications
-                                    </h2>
-                                    <p className="text-xs text-on-surface-variant">
-                                        Your latest follow-ups
-                                    </p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={onClose}
-                                className="p-2 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-
-                        {/* Quick Actions */}
-                        {activeReminders.length > 0 && (
-                            <div className="px-4 py-2 border-b border-outline-variant">
-                                <button
-                                    onClick={handleMarkAllDone}
-                                    className="flex items-center gap-2 text-xs font-semibold text-primary hover:text-on-primary px-3 py-1.5 rounded-lg hover:bg-primary-container transition-colors"
-                                >
-                                    <CheckCircle2 className="h-4 w-4" />
-                                    Mark all done
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Tabs */}
-                        <div className="flex gap-1 px-4 py-3 border-b border-outline-variant bg-surface-container-low">
-                            {[
-                                { id: "all", label: "All", count: totalCount, icon: Inbox },
-                                { id: "reminders", label: "Reminders", count: activeReminders.length, icon: BellRing },
-                                { id: "stale", label: "Stale", count: staleApps.length, icon: AlertTriangle },
-                            ].map(({ id, label, count, icon: Icon }) => (
-                                <button
-                                    key={id}
-                                    onClick={() => setActiveTab(id)}
-                                    className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-outline-variant bg-surface-container-low shrink-0">
+                <div role="group" aria-label="Filter notifications" className="flex gap-1.5 flex-1">
+                    {FILTERS.map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => setActiveTab(id)}
+                            aria-pressed={activeTab === id}
+                            className={`inline-flex items-center gap-1.5 min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors ${
+                                activeTab === id
+                                    ? "bg-primary text-on-primary"
+                                    : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                            }`}
+                        >
+                            <Icon className="h-4 w-4" aria-hidden="true" />
+                            {label}
+                            {counts[id] > 0 && (
+                                <span
+                                    className={`rounded-full px-1.5 min-w-5 text-center text-xs font-bold ${
                                         activeTab === id
-                                            ? "bg-primary text-on-primary shadow-sm"
-                                            : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                                            ? "bg-black/25 text-on-primary"
+                                            : "bg-surface-container-high text-on-surface-variant"
                                     }`}
                                 >
-                                    <Icon className="h-3.5 w-3.5" />
-                                    {label}
-                                    {count > 0 && (
-                                        <span
-                                            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                                                activeTab === id
-                                                    ? "bg-white/20 text-white"
-                                                    : "bg-surface-container-high text-on-surface-variant"
-                                            }`}
-                                        >
-                                            {count}
-                                        </span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Notification List */}
-                        <div className="flex-1 overflow-y-auto p-2">
-                            <AnimatePresence mode="wait">
-                                {isDisplayEmpty ? (
-                                    <motion.div
-                                        key="empty"
-                                        initial={{ opacity: 0, scale: 0.95 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        className="flex flex-col items-center justify-center h-full text-center p-8"
-                                    >
-                                        <div className="h-16 w-16 rounded-full bg-surface-container-high flex items-center justify-center mb-4">
-                                            <CheckCircle2 className="h-8 w-8 text-on-surface-variant" />
-                                        </div>
-                                        <h3 className="text-sm font-semibold text-on-surface mb-1">
-                                            You're all caught up
-                                        </h3>
-                                        <p className="text-xs text-on-surface-variant max-w-[200px]">
-                                            No active follow-ups or stale applications.
-                                        </p>
-                                    </motion.div>
-                                ) : (
-                                    <motion.div
-                                        key={activeTab}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        className="space-y-1"
-                                    >
-                                        {allItems.map(({ type, data }, i) =>
-                                            type === "reminder" ? (
-                                                <ReminderItem
-                                                    key={data.id}
-                                                    reminder={data}
-                                                    index={i}
-                                                    app={applications.find((a) => a.id === data.application)}
-                                                    completingId={completingId}
-                                                    onMarkDone={handleMarkDone}
-                                                    onSelectApplication={onSelectApplication}
-                                                />
-                                            ) : (
-                                                <StaleItem
-                                                    key={data.id}
-                                                    app={data}
-                                                    index={i}
-                                                    onSelectApplication={onSelectApplication}
-                                                />
-                                            )
-                                        )}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-
-                        {/* Footer */}
-                        {totalCount > 0 && (
-                            <div className="p-3 border-t border-outline-variant bg-surface-container-low">
-                                <p className="text-xs text-center text-on-surface-variant">
-                                    Select a notification to view its application.
-                                </p>
-                            </div>
+                                    {counts[id]}
+                                </span>
+                            )}
+                        </button>
+                    ))}
+                </div>
+                {activeReminders.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={handleMarkAllDone}
+                        disabled={isMarkingAll}
+                        className="inline-flex items-center gap-1.5 min-h-11 px-3 text-sm font-semibold text-accent rounded-xl hover:bg-primary-container transition-colors disabled:opacity-50"
+                    >
+                        {isMarkingAll ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         )}
-                    </motion.div>
-                </>
+                        {isMarkingAll ? "Marking done…" : "Mark all done"}
+                    </button>
+                )}
+            </div>
+
+            {drawerError && (
+                <div
+                    role="alert"
+                    className="mx-4 mt-3 p-3 bg-error-container text-on-error-container rounded-xl text-sm font-medium flex items-start gap-2 shrink-0"
+                >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{drawerError}</span>
+                </div>
             )}
-        </AnimatePresence>
+            <div role="status" aria-live="polite" className="sr-only">
+                {announce}
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 overscroll-contain">
+                {isDisplayEmpty ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center p-8 animate-scale-in">
+                        <div className="h-16 w-16 rounded-full bg-success-container grid place-items-center mb-4">
+                            <CheckCircle2 className="h-8 w-8 text-on-success-container" aria-hidden="true" />
+                        </div>
+                        <h2 className="text-base font-semibold text-on-surface mb-1">
+                            You're all caught up
+                        </h2>
+                        <p className="text-sm text-on-surface-variant max-w-56">
+                            No active follow-ups or stale applications.
+                        </p>
+                    </div>
+                ) : (
+                    <ul className="space-y-1" key={activeTab}>
+                        {filteredReminders.map((r) => (
+                            <li key={r.id} className="animate-fade-in">
+                                <ReminderItem
+                                    reminder={r}
+                                    app={applications.find((a) => a.id === r.application)}
+                                    completingId={completingId}
+                                    onMarkDone={handleMarkDone}
+                                    onSelectApplication={onSelectApplication}
+                                />
+                            </li>
+                        ))}
+                        {filteredStale.map((a) => (
+                            <li key={a.id} className="animate-fade-in">
+                                <StaleItem app={a} onSelectApplication={onSelectApplication} />
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </Dialog>
     );
 };
 
-function ReminderItem({ reminder: r, index, app, completingId, onMarkDone, onSelectApplication }) {
+function ReminderItem({ reminder: r, app, completingId, onMarkDone, onSelectApplication }) {
     const dueAt = new Date(r.remind_at).getTime();
     const overdue = dueAt < Date.now();
     const isCompleting = completingId === r.id;
 
     return (
-        <motion.div
-            custom={index}
-            variants={itemVariants}
-            initial="hidden"
-            animate="visible"
-            className="group flex gap-3 p-3 rounded-lg hover:bg-surface-container-high transition-colors border border-transparent hover:border-outline-variant"
+        <div
+            data-done={isCompleting}
+            className="flex gap-3 p-3 rounded-xl hover:bg-surface-container transition-[background-color,opacity,scale] data-[done=true]:opacity-50 data-[done=true]:scale-[0.98]"
         >
             <button
+                type="button"
                 onClick={() => onMarkDone(r.id)}
                 disabled={isCompleting}
-                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all ${
-                    isCompleting
-                        ? "border-secondary bg-secondary text-white"
-                        : "border-outline text-transparent hover:border-secondary hover:text-secondary"
-                }`}
-                title="Mark as done"
+                aria-label={`Mark reminder done: ${r.message}`}
+                className="-mt-1 -ms-1 grid place-items-center w-11 h-11 shrink-0 rounded-full group"
             >
-                <Check className="h-4 w-4" />
+                <span
+                    className={`grid place-items-center h-6 w-6 rounded-full border-2 transition-colors ${
+                        isCompleting
+                            ? "border-secondary bg-secondary-container text-on-secondary-container"
+                            : "border-outline text-transparent group-hover:border-secondary group-hover:text-secondary"
+                    }`}
+                >
+                    {isCompleting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                </span>
             </button>
 
             <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                        className={`badge ${
                             overdue
                                 ? "bg-error-container text-on-error-container"
                                 : "bg-tertiary-container text-on-tertiary-container"
                         }`}
                     >
-                        <Clock3 className="h-3 w-3" />
+                        <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                         {overdue ? "Overdue" : "Follow-up"}
                     </span>
-                    <span className="text-[10px] text-on-surface-variant">
+                    <time dateTime={r.remind_at} className="text-xs text-on-surface-variant">
                         {new Date(r.remind_at).toLocaleDateString()}
-                    </span>
+                    </time>
                 </div>
 
                 <p className="text-sm font-medium text-on-surface line-clamp-2">
@@ -321,41 +286,39 @@ function ReminderItem({ reminder: r, index, app, completingId, onMarkDone, onSel
 
                 {app && (
                     <button
+                        type="button"
                         onClick={() => onSelectApplication(app)}
-                        className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-on-primary transition-colors"
+                        className="mt-1 inline-flex items-center gap-1.5 min-h-9 text-sm font-semibold text-accent hover:underline"
                     >
-                        <ArrowUpRight className="h-3 w-3" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">
                             {app.role_title} @ {app.company_name}
                         </span>
                     </button>
                 )}
             </div>
-        </motion.div>
+        </div>
     );
 }
 
-function StaleItem({ app, index, onSelectApplication }) {
+function StaleItem({ app, onSelectApplication }) {
     return (
-        <motion.button
-            custom={index}
-            variants={itemVariants}
-            initial="hidden"
-            animate="visible"
+        <button
+            type="button"
             onClick={() => onSelectApplication(app)}
-            className="group flex w-full gap-3 p-3 rounded-lg hover:bg-surface-container-high transition-colors border border-transparent hover:border-outline-variant text-left"
+            className="flex w-full gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors text-start"
         >
-            <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-error-container">
-                <AlertTriangle className="h-4 w-4 text-on-error-container" />
+            <div className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-error-container">
+                <AlertTriangle className="h-4 w-4 text-on-error-container" aria-hidden="true" />
             </div>
 
             <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold bg-error-container text-on-error-container">
-                        <Calendar className="h-3 w-3" />
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="badge bg-error-container text-on-error-container">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         Stale application
                     </span>
-                    <span className="text-[10px] text-on-surface-variant">
+                    <span className="text-xs text-on-surface-variant">
                         {app.days_since_applied}d ago
                     </span>
                 </div>
@@ -364,15 +327,15 @@ function StaleItem({ app, index, onSelectApplication }) {
                     {app.company_name} — {app.role_title}
                 </p>
 
-                <p className="mt-1 text-xs text-on-surface-variant">
+                <p className="mt-1 text-sm text-on-surface-variant">
                     No status movement in {app.days_since_applied} days.
                 </p>
 
-                <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-secondary">
-                    <ArrowUpRight className="h-3 w-3" />
+                <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     View application
-                </div>
+                </span>
             </div>
-        </motion.button>
+        </button>
     );
 }
