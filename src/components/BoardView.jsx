@@ -197,7 +197,7 @@ export const BoardView = ({
                             className={`badge ${st.badge} shrink-0 min-h-11 px-3.5 text-sm`}
                         >
                             <st.Icon className="w-4 h-4" aria-hidden="true" />
-                            {STATUS_LABELS[status]} · {grouped[status].length}
+                            {STATUS_LABELS[status]} Â· {grouped[status].length}
                         </button>
                     );
                 })}

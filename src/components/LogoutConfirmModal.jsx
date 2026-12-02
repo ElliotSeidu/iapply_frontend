@@ -51,7 +51,7 @@ export const LogoutConfirmModal = ({ isOpen, onClose, onConfirm }) => {
                     ) : (
                         <LogOut className="w-4 h-4" aria-hidden="true" />
                     )}
-                    {isLoggingOut ? "Signing out…" : "Sign Out"}
+                    {isLoggingOut ? "Signing outâ€¦" : "Sign Out"}
                 </button>
             </div>
         </Dialog>

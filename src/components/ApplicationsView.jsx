@@ -100,7 +100,7 @@ export const ApplicationsView = ({
                             type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search company or role…"
+                            placeholder="Search company or roleâ€¦"
                             autoComplete="off"
                             className="w-full min-h-11 ps-10 pe-3 text-base bg-surface-container-low border border-outline-variant rounded-xl text-on-surface placeholder:text-on-surface-variant/80"
                         />
@@ -164,7 +164,7 @@ export const ApplicationsView = ({
                                     <span className="min-w-0">
                                         <span className="block text-sm font-bold text-on-surface truncate">{app.role_title}</span>
                                         <span className="block text-sm text-on-surface-variant truncate">
-                                            {app.company_name} � {CHANNEL_LABELS[app.channel]}
+                                            {app.company_name} · {CHANNEL_LABELS[app.channel]}
                                         </span>
                                     </span>
                                     <span className="col-start-2 sm:col-start-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-on-surface-variant">

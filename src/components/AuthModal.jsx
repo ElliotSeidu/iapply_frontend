@@ -379,17 +379,6 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                         </p>
                     </div>
 
-                    {/* Desktop close button */}
-                    {!hideClose && (
-                        <button
-                            onClick={onClose}
-                            className="hidden sm:grid place-items-center absolute top-2 inset-e-2 w-11 h-11 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors z-10"
-                            aria-label="Close"
-                        >
-                            <X className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                    )}
-
                     {/* Tab switcher */}
                     <div className="flex border-b border-outline-variant/30 bg-surface-container-low shrink-0">
                         {["login", "register"].map((m) => (
@@ -403,6 +392,16 @@ export const AuthModal = ({ isOpen, onClose, hideClose = false }) => {
                                 {m === "login" ? "Sign In" : "Create Account"}
                             </button>
                         ))}
+                        {!hideClose && (
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="hidden sm:grid place-items-center w-12 shrink-0 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+                                aria-label="Close"
+                            >
+                                <X className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                        )}
                     </div>
 
                     {/* ── SIGN IN FORM ──────────────────────────────────────────────────── */}

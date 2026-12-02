@@ -45,7 +45,7 @@ export const SettingsView = ({
         if (onSetTheme) onSetTheme(value);
         else if ((value === "dark") !== isDarkMode) onToggleDarkMode?.();
     };
-    const { user, setUser, logout } = useAuth();
+    const { user, setUser, logout, login } = useAuth();
     const [profileSuccess, setProfileSuccess] = useState(false);
     const [profileError, setProfileError] = useState(null);
     const [passwordSuccess, setPasswordSuccess] = useState(false);
@@ -102,8 +102,19 @@ export const SettingsView = ({
         setPasswordSuccess(false);
         try {
             await changePassword(values);
-            setPasswordSuccess(true);
             passwordForm.reset();
+            // The server revokes every refresh token of the account on a password change,
+            // including this session's. Sign in again with the new password so this device
+            // stays signed in instead of being logged out the next time the access token expires.
+            try {
+                await login(user.email, values.new_password);
+                setPasswordSuccess(true);
+            } catch {
+                setPasswordError(
+                    "Your password was updated, but we could not keep you signed in. Please sign in again."
+                );
+                await logout({ revoke: false });
+            }
         } catch (err) {
             setPasswordError(
                 getErrorMessage(
@@ -155,7 +166,7 @@ export const SettingsView = ({
                 ? { code: (values.code || "").trim() }
                 : { password: values.password ?? "" };
             await deleteAccount(payload);
-            await logout();
+            await logout({ revoke: false });
         } catch (err) {
             setDeleteError(
                 getErrorMessage(
@@ -205,14 +216,14 @@ export const SettingsView = ({
                     noValidate
                 >
                     {profileError && (
-                        <div className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2 animate-shake">
+                        <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2 animate-shake">
                             <AlertCircle className="w-4 h-4 shrink-0" />{" "}
                             {profileError}
                         </div>
                     )}
 
                     {profileSuccess && (
-                        <div className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
+                        <div role="status" className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 shrink-0" />{" "}
                             Profile updated successfully.
                         </div>
@@ -337,13 +348,13 @@ export const SettingsView = ({
                     noValidate
                 >
                     {passwordError && (
-                        <div className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2">
+                        <div role="alert" className="p-3 bg-error-container text-on-error-container rounded-xl text-sm flex items-center gap-2">
                             <AlertCircle className="w-4 h-4 shrink-0" />{" "}
                             {passwordError}
                         </div>
                     )}
                     {passwordSuccess && (
-                        <div className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
+                        <div role="status" className="p-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 shrink-0" />{" "}
                             Password changed successfully.
                         </div>
