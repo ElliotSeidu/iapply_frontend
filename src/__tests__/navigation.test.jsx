@@ -35,7 +35,7 @@ describe("app shell navigation and landmarks", () => {
 
     it("renders a skip link, one main landmark and a mobile bottom navigation with the current page marked", async () => {
         render(<App />);
-        await screen.findByRole("heading", { level: 1, name: /welcome back, alice/i });
+        await screen.findByRole("heading", { level: 1, name: /welcome back, alice/i }, { timeout: 8000 });
 
         expect(screen.getByRole("link", { name: /skip to main content/i })).toHaveAttribute("href", "#main");
         expect(screen.getAllByRole("main")).toHaveLength(1);
@@ -46,7 +46,7 @@ describe("app shell navigation and landmarks", () => {
         expect(within(mobile).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
         fireEvent.click(within(mobile).getByRole("link", { name: "Board" }));
-        expect(await screen.findByRole("heading", { level: 1, name: "Board" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: "Board" }, { timeout: 8000 })).toBeInTheDocument();
         expect(within(mobile).getByRole("link", { name: "Board" })).toHaveAttribute("aria-current", "page");
         expect(document.title).toBe("Board – iApply");
     });

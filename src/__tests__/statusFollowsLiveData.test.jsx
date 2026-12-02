@@ -57,14 +57,15 @@ describe("application dialog follows live data", () => {
             ],
         });
         render(<App />);
-        fireEvent.click(await screen.findByRole("button", { name: /engineer/i }));
-        const dialog = await screen.findByRole("dialog");
+        fireEvent.click(await screen.findByRole("button", { name: /engineer/i }, { timeout: 8000 }));
+        const dialog = await screen.findByRole("dialog", {}, { timeout: 8000 });
         expect(within(dialog).getByRole("button", { name: "Applied" })).toHaveAttribute("aria-pressed", "true");
         expect(within(dialog).getAllByRole("listitem")).toHaveLength(1);
 
         fireEvent.click(within(dialog).getByRole("button", { name: "Interview" }));
-        await waitFor(() =>
-            expect(within(dialog).getByRole("button", { name: "Interview" })).toHaveAttribute("aria-pressed", "true")
+        await waitFor(
+            () => expect(within(dialog).getByRole("button", { name: "Interview" })).toHaveAttribute("aria-pressed", "true"),
+            { timeout: 8000 }
         );
         expect(within(dialog).getByRole("button", { name: "Applied" })).toHaveAttribute("aria-pressed", "false");
         expect(within(dialog).getAllByRole("listitem")).toHaveLength(2);

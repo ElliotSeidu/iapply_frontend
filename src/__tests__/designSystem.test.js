@@ -103,3 +103,19 @@ describe("source text integrity", () => {
         }
     });
 });
+
+describe("typography", () => {
+    const css = read(path.join(SRC, "index.css"));
+    it("uses the self-hosted Atkinson Hyperlegible Next family for the whole UI", () => {
+        expect(css).toMatch(/--font-sans:\s*"Atkinson Hyperlegible Next Variable"/);
+        expect(css).toMatch(/--font-display:\s*var\(--font-sans\)/);
+        const urls = [...css.matchAll(/url\(\s*["']?([^"')]+)/g)].map((m) => m[1]);
+        expect(urls.length).toBeGreaterThan(0);
+        for (const u of urls) expect(u, u).toMatch(/^\.\.\/node_modules\/@fontsource-variable\/atkinson-hyperlegible-next\//);
+    });
+    it("loads no fonts or styles from a third-party host", () => {
+        for (const f of files) expect(read(f), rel(f)).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+        expect(read(path.join(ROOT, "index.html"))).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+        expect(read(path.join(ROOT, "DEPLOYMENT.md"))).not.toMatch(/style-src[^;]*fonts\.googleapis\.com|font-src[^;]*fonts\.gstatic\.com/);
+    });
+});
