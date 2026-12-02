@@ -10,8 +10,10 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import {
     API_BASE_URL,
+    REFRESH_TIMEOUT_MS,
     fetchMe,
     googleLoginRequest,
+    isRefreshRejected,
     loginRequest,
     logoutRequest,
     registerRequest,
@@ -82,24 +84,34 @@ export function AuthProvider({ children }) {
                 setIsInitializing(false);
                 return;
             }
-            try {
-                const { data } = await axios.post(
-                    `${API_BASE_URL}/account/login/refresh/`,
-                    {
-                        refresh,
-                    },
-                    {
-                        timeout: 8_000,
+            // Two attempts: the first may hit a sleeping host. Only a server rejection of the
+            // refresh token signs the user out; a network error keeps it for the next load.
+            let ready = false;
+            for (let attempt = 0; attempt < 2 && !ready; attempt++) {
+                try {
+                    const { data } = await axios.post(
+                        `${API_BASE_URL}/account/login/refresh/`,
+                        { refresh },
+                        { timeout: REFRESH_TIMEOUT_MS }
+                    );
+                    setAccessToken(data.access);
+                    if (data.refresh) setRefreshToken(data.refresh);
+                    ready = true;
+                } catch (err) {
+                    if (isRefreshRejected(err)) {
+                        clearTokens();
+                        break;
                     }
-                );
-                setAccessToken(data.access);
-                if (data.refresh) setRefreshToken(data.refresh);
-                await refreshUser();
-            } catch {
-                clearTokens();
-            } finally {
-                setIsInitializing(false);
+                }
             }
+            if (ready) {
+                try {
+                    await refreshUser();
+                } catch (err) {
+                    if (isRefreshRejected(err)) clearTokens();
+                }
+            }
+            setIsInitializing(false);
         })();
     }, [refreshUser]);
 

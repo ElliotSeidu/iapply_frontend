@@ -42,6 +42,23 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+// A sleeping free-tier host can take ~a minute to wake up, so refresh calls get a generous timeout.
+export const REFRESH_TIMEOUT_MS = 30_000;
+
+/** True only when the server says the refresh token is invalid, expired or revoked.
+ *  Network errors, timeouts and 5xx must NOT end the session (offline reloads, cold starts). */
+export function isRefreshRejected(err) {
+    const status = err?.response?.status;
+    return status === 400 || status === 401 || status === 403;
+}
+
+/** Fire-and-forget request that wakes a sleeping API host while the landing page is read.
+ *  `no-cors`: nothing is read back, no credentials are sent, and CSP connect-src already allows the origin. */
+export function warmUpApi() {
+    if (typeof fetch !== "function") return;
+    fetch(`${API_BASE_URL}/healthz`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+}
+
 // --- Single-flight refresh queue -------------------------------------------------
 let refreshPromise = null;
 async function performRefresh() {
@@ -54,14 +71,14 @@ async function performRefresh() {
                 refresh,
             },
             {
-                timeout: 8_000,
+                timeout: REFRESH_TIMEOUT_MS,
             }
         );
         setAccessToken(data.access);
         if (data.refresh) setRefreshToken(data.refresh);
         return data.access;
-    } catch {
-        clearTokens();
+    } catch (err) {
+        if (isRefreshRejected(err)) clearTokens();
         return null;
     }
 }
@@ -97,8 +114,11 @@ api.interceptors.response.use(
                 return api(original);
             }
 
-            // Refresh failed — session is expired. Notify the app.
-            window.dispatchEvent(new CustomEvent("iapply:session-expired"));
+            // Only end the session when the refresh token itself was rejected (or is gone);
+            // a network error or cold start leaves the user signed in and the call fails visibly.
+            if (!getRefreshToken()) {
+                window.dispatchEvent(new CustomEvent("iapply:session-expired"));
+            }
         }
         return Promise.reject(error);
     }
