@@ -466,6 +466,11 @@
             padding-block-end: var(--safe-b);
             translate: 0 2rem;
         }
+        /* The offset above is for the closed state only; without this it
+           outranks `dialog.sheet[open]` and pushes the open sheet off screen. */
+        dialog.sheet[open]:not(.sheet-drawer) {
+            translate: 0 0;
+        }
         @starting-style {
             dialog.sheet[open]:not(.sheet-drawer) {
                 translate: 0 2rem;
@@ -481,6 +486,9 @@
         border-radius: 1.5rem 0 0 1.5rem;
         translate: 2.5rem 0;
         padding-block-end: var(--safe-b);
+    }
+    dialog.sheet.sheet-drawer[open] {
+        translate: 0 0;
     }
     @starting-style {
         dialog.sheet.sheet-drawer[open] {
