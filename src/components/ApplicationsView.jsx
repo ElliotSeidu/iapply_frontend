@@ -100,7 +100,7 @@ export const ApplicationsView = ({
                             type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search company or roleâ€¦"
+                            placeholder="Search company or role…"
                             autoComplete="off"
                             className="w-full min-h-11 ps-10 pe-3 text-base bg-surface-container-low border border-outline-variant rounded-xl text-on-surface placeholder:text-on-surface-variant/80"
                         />
