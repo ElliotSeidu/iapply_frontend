@@ -127,6 +127,15 @@ export const LegalModal = ({ isOpen, onClose, initialTab = "privacy" }) => {
                                         you choose to log.
                                     </li>
                                     <li>
+                                        <strong>Optional job details:</strong>{" "}
+                                        Job advert links, closing dates,
+                                        interview times, and the name and email
+                                        address of a recruiter or other contact,
+                                        if you add them. Only add a contact&apos;s
+                                        details if they shared them with you for
+                                        this application.
+                                    </li>
+                                    <li>
                                         <strong>Reminders:</strong> Dates and
                                         reminder messages you configure to
                                         follow up on applications.

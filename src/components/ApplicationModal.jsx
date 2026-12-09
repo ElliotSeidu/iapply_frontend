@@ -19,13 +19,21 @@ import {
     DollarSign,
     Pencil,
     ArrowLeft,
+    CalendarClock,
+    ExternalLink,
+    Hourglass,
+    Mail,
+    UserRound,
+    Info,
 } from "lucide-react";
 import { applicationSchema } from "../schemas/application";
 import { FormField, inputClass } from "./ui/FormField";
 import { Dialog } from "./ui/Dialog";
 import { STATUS_STYLE } from "./ui/Status";
+import { ReminderSection } from "./ReminderSection";
 import { useData } from "../context/DataContext";
 import { getErrorMessage } from "../lib/api";
+import { formatDateTime, formatDay, isHttpUrl, toDateTimeInput, todayISO } from "../lib/dates";
 import {
     CHANNEL_LABELS,
     STATUS_LABELS,
@@ -42,10 +50,34 @@ const blankValues = () => ({
     work_model: "",
     job_type: "",
     monthly_salary: "",
-    date_applied: new Date().toLocaleDateString("en-CA"),
+    date_applied: todayISO(),
     resume_version: "",
     notes: "",
+    job_url: "",
+    apply_by: "",
+    interview_at: "",
+    contact_name: "",
+    contact_email: "",
 });
+
+const normalise = (name) => (name ?? "").trim().toLocaleLowerCase();
+
+/** "Date of this change" control shown next to the status chips. */
+function StatusDateField({ value, onChange, min, label }) {
+    return (
+        <label className="block mt-3 max-w-56">
+            <span className="block text-xs font-semibold text-on-surface-variant mb-1">{label}</span>
+            <input
+                type="date"
+                value={value}
+                min={min}
+                max={todayISO()}
+                onChange={(e) => onChange(e.target.value)}
+                className={inputClass(false, false)}
+            />
+        </label>
+    );
+}
 
 function DetailRow({ icon: Icon, label, value }) {
     if (!value) return null;
@@ -100,11 +132,13 @@ export const ApplicationModal = ({
     applicationToEdit,
     initialStatus = "applied",
 }) => {
-    const { addApplication, editApplication, removeApplication, changeStatus } = useData();
+    const { applications = [], addApplication, editApplication, removeApplication, changeStatus } = useData();
     const [serverError, setServerError] = useState(null);
     const [statusUpdating, setStatusUpdating] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [newStatus, setNewStatus] = useState(initialStatus);
+    // The day a status change actually happened (defaults to today).
+    const [statusDate, setStatusDate] = useState(todayISO());
     // isEditing: false = read-only overview; true = edit form
     const [isEditing, setIsEditing] = useState(false);
 
@@ -112,11 +146,19 @@ export const ApplicationModal = ({
         register,
         handleSubmit,
         reset,
+        watch,
         formState: { errors, isSubmitting, touchedFields },
     } = useForm({
         resolver: zodResolver(applicationSchema),
         defaultValues: blankValues(),
     });
+
+    // Duplicate check while adding: same company already tracked.
+    const companyTyped = watch("company_name");
+    const dateAppliedTyped = watch("date_applied");
+    const duplicates = applicationToEdit || !normalise(companyTyped)
+        ? []
+        : applications.filter((a) => normalise(a.company_name) === normalise(companyTyped));
 
     useEffect(() => {
         if (!isOpen) return;
@@ -133,6 +175,11 @@ export const ApplicationModal = ({
                 date_applied: applicationToEdit.date_applied,
                 resume_version: applicationToEdit.resume_version,
                 notes: applicationToEdit.notes,
+                job_url: applicationToEdit.job_url || "",
+                apply_by: applicationToEdit.apply_by || "",
+                interview_at: toDateTimeInput(applicationToEdit.interview_at),
+                contact_name: applicationToEdit.contact_name || "",
+                contact_email: applicationToEdit.contact_email || "",
             });
             setIsEditing(false);
         } else {
@@ -142,6 +189,7 @@ export const ApplicationModal = ({
         setServerError(null);
         setConfirmDelete(false);
         setNewStatus(initialStatus);
+        setStatusDate(todayISO());
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [applicationToEdit?.id, isOpen, reset, initialStatus]);
@@ -154,7 +202,9 @@ export const ApplicationModal = ({
             } else {
                 const created = await addApplication(values);
                 if (newStatus !== "applied") {
-                    await changeStatus(created.id, newStatus);
+                    // Never before the application date, whatever the date picker says.
+                    const day = statusDate < values.date_applied ? values.date_applied : statusDate;
+                    await changeStatus(created.id, newStatus, "", day);
                 }
             }
             onClose();
@@ -164,11 +214,11 @@ export const ApplicationModal = ({
     });
 
     const handleStatusChange = async (status) => {
-        if (!applicationToEdit) return;
+        if (!applicationToEdit || status === applicationToEdit.current_status) return;
         setStatusUpdating(true);
         setServerError(null);
         try {
-            await changeStatus(applicationToEdit.id, status);
+            await changeStatus(applicationToEdit.id, status, "", statusDate);
         } catch (err) {
             setServerError(getErrorMessage(err, "Could not update status."));
         } finally {
@@ -227,12 +277,32 @@ export const ApplicationModal = ({
             <div className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-6">
                 {errorBanner}
 
-                <StatusPicker
-                    legend="Current status"
-                    value={applicationToEdit.current_status}
-                    disabled={statusUpdating}
-                    onPick={handleStatusChange}
-                />
+                <div>
+                    <StatusPicker
+                        legend="Current status"
+                        value={applicationToEdit.current_status}
+                        disabled={statusUpdating}
+                        onPick={handleStatusChange}
+                    />
+                    <StatusDateField
+                        label="Date of the change"
+                        value={statusDate}
+                        min={applicationToEdit.date_applied}
+                        onChange={setStatusDate}
+                    />
+                    <p className="mt-1 text-xs text-on-surface-variant">
+                        Pick the date first if the change did not happen today.
+                    </p>
+                </div>
+
+                {applicationToEdit.interview_at && new Date(applicationToEdit.interview_at).getTime() > Date.now() && (
+                    <p className="flex items-center gap-2 p-3 rounded-xl bg-secondary-container text-on-secondary-container text-sm font-semibold">
+                        <CalendarClock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        Interview {formatDateTime(applicationToEdit.interview_at)}
+                    </p>
+                )}
+
+                <ReminderSection application={applicationToEdit} />
 
                 {applicationToEdit.status_events?.length > 0 && (
                     <section aria-labelledby="timeline-h">
@@ -281,6 +351,37 @@ export const ApplicationModal = ({
                         <DetailRow icon={DollarSign} label="Monthly salary" value={applicationToEdit.monthly_salary ? `$${Number(applicationToEdit.monthly_salary).toLocaleString()}` : null} />
                         <DetailRow icon={Link2} label="Source detail" value={applicationToEdit.source_detail} />
                         <DetailRow icon={FileText} label="Resume version" value={applicationToEdit.resume_version} />
+                        <DetailRow
+                            icon={ExternalLink}
+                            label="Job advert"
+                            value={
+                                isHttpUrl(applicationToEdit.job_url) ? (
+                                    <a href={applicationToEdit.job_url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2 break-all">
+                                        {applicationToEdit.job_url}
+                                        <span className="sr-only"> (opens in a new tab)</span>
+                                    </a>
+                                ) : null
+                            }
+                        />
+                        <DetailRow icon={Hourglass} label="Closing date" value={applicationToEdit.apply_by ? formatDay(applicationToEdit.apply_by) : null} />
+                        <DetailRow icon={CalendarClock} label="Interview" value={applicationToEdit.interview_at ? formatDateTime(applicationToEdit.interview_at) : null} />
+                        <DetailRow
+                            icon={UserRound}
+                            label="Contact"
+                            value={
+                                applicationToEdit.contact_name || applicationToEdit.contact_email ? (
+                                    <>
+                                        {applicationToEdit.contact_name}
+                                        {applicationToEdit.contact_name && applicationToEdit.contact_email ? " · " : ""}
+                                        {applicationToEdit.contact_email && (
+                                            <a href={`mailto:${applicationToEdit.contact_email}`} className="text-accent underline underline-offset-2 break-all">
+                                                {applicationToEdit.contact_email}
+                                            </a>
+                                        )}
+                                    </>
+                                ) : null
+                            }
+                        />
                     </dl>
                 </section>
 
@@ -313,14 +414,32 @@ export const ApplicationModal = ({
                 {errorBanner}
 
                 {!applicationToEdit ? (
-                    <StatusPicker legend="Starting status" value={newStatus} onPick={setNewStatus} />
+                    <div>
+                        <StatusPicker legend="Starting status" value={newStatus} onPick={setNewStatus} />
+                        {newStatus !== "applied" && (
+                            <StatusDateField
+                                label={`Date it moved to ${STATUS_LABELS[newStatus]}`}
+                                value={statusDate}
+                                min={dateAppliedTyped || undefined}
+                                onChange={setStatusDate}
+                            />
+                        )}
+                    </div>
                 ) : (
-                    <StatusPicker
-                        legend="Current status"
-                        value={applicationToEdit.current_status}
-                        disabled={statusUpdating}
-                        onPick={handleStatusChange}
-                    />
+                    <div>
+                        <StatusPicker
+                            legend="Current status"
+                            value={applicationToEdit.current_status}
+                            disabled={statusUpdating}
+                            onPick={handleStatusChange}
+                        />
+                        <StatusDateField
+                            label="Date of the change"
+                            value={statusDate}
+                            min={applicationToEdit.date_applied}
+                            onChange={setStatusDate}
+                        />
+                    </div>
                 )}
 
                 <fieldset className="space-y-3">
@@ -333,6 +452,26 @@ export const ApplicationModal = ({
                             <input type="text" autoComplete="off" placeholder="e.g. Backend Engineer" className={inputClass(!!errors.role_title, true, isValid("role_title"))} {...register("role_title")} />
                         </FormField>
                     </div>
+                    <div aria-live="polite">
+                        {duplicates.length > 0 && (
+                            <div className="p-3 rounded-xl bg-tertiary-container text-on-tertiary-container text-sm flex items-start gap-2">
+                                <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                <div>
+                                    <p className="font-semibold">
+                                        You already track {duplicates.length === 1 ? "an application" : `${duplicates.length} applications`} at {duplicates[0].company_name}:
+                                    </p>
+                                    <ul className="mt-1 list-disc ps-5">
+                                        {duplicates.slice(0, 3).map((d) => (
+                                            <li key={d.id}>
+                                                {d.role_title} ({STATUS_LABELS[d.current_status]}, applied {formatDay(d.date_applied)})
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="mt-1">You can still add this one if it is a different role.</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                     <div className="grid grid-cols-1 min-[28rem]:grid-cols-2 gap-3">
                         <FormField label="Applied via" required icon={<Tag className="w-4 h-4" />} error={errors.channel?.message} valid={isValid("channel")}>
                             <select className={inputClass(!!errors.channel, true, isValid("channel"))} {...register("channel")}>
@@ -343,6 +482,29 @@ export const ApplicationModal = ({
                         </FormField>
                         <FormField label="Date applied" required icon={<Calendar className="w-4 h-4" />} error={errors.date_applied?.message} valid={isValid("date_applied")}>
                             <input type="date" className={inputClass(!!errors.date_applied, true, isValid("date_applied"))} {...register("date_applied")} />
+                        </FormField>
+                    </div>
+                </fieldset>
+
+                <fieldset className="space-y-3">
+                    <legend className="text-sm font-semibold text-on-surface-variant mb-1">Advert, interview and contact</legend>
+                    <FormField label="Job advert link" icon={<ExternalLink className="w-4 h-4" />} error={errors.job_url?.message} valid={isValid("job_url")}>
+                        <input type="url" inputMode="url" autoComplete="url" placeholder="https://…" className={inputClass(!!errors.job_url, true, isValid("job_url"))} {...register("job_url")} />
+                    </FormField>
+                    <div className="grid grid-cols-1 min-[28rem]:grid-cols-2 gap-3">
+                        <FormField label="Closing date" icon={<Hourglass className="w-4 h-4" />} error={errors.apply_by?.message} valid={isValid("apply_by")} hint="When the advert closes">
+                            <input type="date" className={inputClass(!!errors.apply_by, true, isValid("apply_by"))} {...register("apply_by")} />
+                        </FormField>
+                        <FormField label="Interview date and time" icon={<CalendarClock className="w-4 h-4" />} error={errors.interview_at?.message} valid={isValid("interview_at")} hint="Your next interview">
+                            <input type="datetime-local" className={inputClass(!!errors.interview_at, true, isValid("interview_at"))} {...register("interview_at")} />
+                        </FormField>
+                    </div>
+                    <div className="grid grid-cols-1 min-[28rem]:grid-cols-2 gap-3">
+                        <FormField label="Contact name" icon={<UserRound className="w-4 h-4" />} error={errors.contact_name?.message} valid={isValid("contact_name")} hint="Recruiter, referrer or hiring manager">
+                            <input type="text" autoComplete="off" placeholder="Optional" className={inputClass(!!errors.contact_name, true, isValid("contact_name"))} {...register("contact_name")} />
+                        </FormField>
+                        <FormField label="Contact email" icon={<Mail className="w-4 h-4" />} error={errors.contact_email?.message} valid={isValid("contact_email")}>
+                            <input type="email" autoComplete="off" placeholder="Optional" className={inputClass(!!errors.contact_email, true, isValid("contact_email"))} {...register("contact_email")} />
                         </FormField>
                     </div>
                 </fieldset>
