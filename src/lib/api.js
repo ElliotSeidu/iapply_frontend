@@ -291,10 +291,11 @@ export async function deleteApplication(id) {
     await api.delete(`/tracker/applications/${id}/`);
 }
 
-export async function logStatusChange(id, status, notes = "") {
+export async function logStatusChange(id, status, notes = "", occurredOn = null) {
     await api.post(`/tracker/applications/${id}/log-status/`, {
         status,
         notes,
+        ...(occurredOn ? { occurred_on: occurredOn } : {}),
     });
     return getApplication(id);
 }

@@ -157,7 +157,7 @@ export const AnalyticsView = () => {
                     </div>
 
                     <p className="text-sm text-on-surface-variant text-center mt-3 pt-3 border-t border-outline-variant">
-                        Share of applications that moved past the initial Applied status.
+                        Share of applications where the employer replied: an assessment, interview, offer or rejection. Withdrawing yourself does not count.
                     </p>
                 </figure>
             </div>

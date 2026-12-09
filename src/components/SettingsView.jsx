@@ -316,6 +316,11 @@ export const SettingsView = ({
                 </fieldset>
             </section>
 
+            {/* Hidden until a scheduler actually sends the email (see backend DEPLOYMENT.md). */}
+            {import.meta.env.VITE_WEEKLY_SUMMARY === "true" && (
+                <WeeklySummarySetting user={user} setUser={setUser} />
+            )}
+
             {/* Security & Password */}
             <section className="card p-5 sm:p-6">
                 <div className="flex items-center gap-2.5 mb-4">
@@ -593,3 +598,50 @@ export const SettingsView = ({
         </div>
     );
 };
+
+/** Opt-in weekly email of the user's own pipeline. Saved as soon as it changes. */
+function WeeklySummarySetting({ user, setUser }) {
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(null);
+    const enabled = Boolean(user?.weekly_summary);
+
+    const toggle = async (next) => {
+        setSaving(true);
+        setError(null);
+        try {
+            setUser(await updateProfile({ weekly_summary: next }));
+        } catch (err) {
+            setError(getErrorMessage(err, "Could not save this setting."));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <section className="card p-5 sm:p-6" aria-labelledby="summary-h">
+            <h2 id="summary-h" className="font-bold text-base text-on-surface mb-1">
+                Weekly email summary
+            </h2>
+            <p className="text-sm text-on-surface-variant mb-4">
+                Once a week: your upcoming interviews, reminders due, adverts closing and applications
+                with no movement for three weeks. Sent to {user?.email}. Off unless you turn it on.
+            </p>
+            <label className="flex items-center gap-3 min-h-11 cursor-pointer w-fit">
+                <input
+                    type="checkbox"
+                    checked={enabled}
+                    disabled={saving}
+                    onChange={(e) => toggle(e.target.checked)}
+                    className="w-5 h-5 accent-(--primary)"
+                />
+                <span className="text-sm font-semibold text-on-surface">Email me a weekly summary</span>
+                {saving && <Loader2 className="w-4 h-4 animate-spin text-on-surface-variant" aria-hidden="true" />}
+            </label>
+            {error && (
+                <p role="alert" className="mt-2 text-sm text-error font-medium flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4" aria-hidden="true" /> {error}
+                </p>
+            )}
+        </section>
+    );
+}

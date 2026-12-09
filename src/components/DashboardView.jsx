@@ -7,11 +7,49 @@ import {
     Plus,
     ChevronRight,
     BellRing,
+    CalendarClock,
+    Hourglass,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { CHANNEL_LABELS } from "../types/api";
 import { StatusBadge } from "./ui/Status";
+import { addDaysISO, formatDateTime, formatDay, todayISO } from "../lib/dates";
+
+const DAY_MS = 1000 * 60 * 60 * 24;
+const ACTIVE = ["applied", "oa", "interview"];
+
+/** Interviews (14 days), reminders due (7 days, incl. overdue), adverts closing (7 days). */
+export function upcomingItems(applications, reminders, now = Date.now()) {
+    const items = [];
+    for (const a of applications) {
+        if (a.interview_at) {
+            const t = new Date(a.interview_at).getTime();
+            if (t >= now && t <= now + 14 * DAY_MS) {
+                items.push({ key: `i-${a.id}`, kind: "interview", at: t, app: a, title: `Interview: ${a.role_title}`, when: formatDateTime(a.interview_at) });
+            }
+        }
+        if (a.apply_by && ACTIVE.includes(a.current_status) && a.apply_by >= todayISO() && a.apply_by <= addDaysISO(7)) {
+            const [y, m, d] = a.apply_by.split("-").map(Number);
+            items.push({ key: `c-${a.id}`, kind: "closing", at: new Date(y, m - 1, d).getTime(), app: a, title: `Advert closes: ${a.role_title}`, when: formatDay(a.apply_by) });
+        }
+    }
+    const byId = new Map(applications.map((a) => [a.id, a]));
+    for (const r of reminders) {
+        const t = new Date(r.remind_at).getTime();
+        const app = byId.get(r.application);
+        if (!r.is_done && app && t <= now + 7 * DAY_MS) {
+            items.push({ key: `r-${r.id}`, kind: "reminder", at: t, app, title: r.message, when: t < now ? "Overdue" : new Date(r.remind_at).toLocaleDateString(), overdue: t < now });
+        }
+    }
+    return items.toSorted((x, y) => x.at - y.at);
+}
+
+const KIND = {
+    interview: { Icon: CalendarClock, cls: "bg-secondary-container text-on-secondary-container" },
+    closing: { Icon: Hourglass, cls: "bg-tertiary-container text-on-tertiary-container" },
+    reminder: { Icon: BellRing, cls: "bg-primary-container text-on-primary-container" },
+};
 
 export const DashboardView = ({
     onSelectApplication,
@@ -48,6 +86,7 @@ export const DashboardView = ({
     }, [reminders]);
     const staleCount = analytics?.stale_count ?? 0;
     const needsAttention = dueSoon.length + staleCount;
+    const upcoming = useMemo(() => upcomingItems(applications, reminders), [applications, reminders]);
 
     return (
         <div className="space-y-6">
@@ -85,6 +124,39 @@ export const DashboardView = ({
                 <StatCard icon={<Award className="w-5 h-5" />} label="Offers" value={offerCount} accent="success" loading={isLoading && !analytics} />
                 <StatCard icon={<Clock3 className="w-5 h-5" />} label="Stale (21+ days)" value={staleCount} accent="error" onClick={() => onNavigateTab("applications")} loading={isLoading && !analytics} />
             </section>
+
+            {upcoming.length > 0 && (
+                <section aria-labelledby="upcoming-h" className="card overflow-hidden">
+                    <h2 id="upcoming-h" className="font-bold text-base text-on-surface ps-5 pe-3 py-3 border-b border-outline-variant">
+                        Coming up
+                    </h2>
+                    <ul className="divide-y divide-outline-variant">
+                        {upcoming.slice(0, 8).map((item) => {
+                            const { Icon, cls } = KIND[item.kind];
+                            return (
+                                <li key={item.key}>
+                                    <button
+                                        type="button"
+                                        onClick={() => onSelectApplication(item.app)}
+                                        className="flex w-full items-center gap-3 px-4 py-3 min-h-16 text-start hover:bg-surface-container-low transition-colors"
+                                    >
+                                        <span aria-hidden="true" className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${cls}`}>
+                                            <Icon className="w-5 h-5" />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-sm font-bold text-on-surface truncate">{item.title}</span>
+                                            <span className="block text-sm text-on-surface-variant truncate">{item.app.company_name}</span>
+                                        </span>
+                                        <span className={`text-sm font-semibold shrink-0 ${item.overdue ? "text-error" : "text-on-surface-variant"}`}>
+                                            {item.when}
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            )}
 
             <section aria-labelledby="recent-h" className="card overflow-hidden">
                 <div className="flex items-center justify-between ps-5 pe-3 py-2 border-b border-outline-variant">

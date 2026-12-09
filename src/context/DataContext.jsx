@@ -128,8 +128,8 @@ export function DataProvider({ children }) {
         [debouncedSyncAnalytics]
     );
     const changeStatus = useCallback(
-        async (id, status, notes = "") => {
-            const updated = await logStatusChange(id, status, notes);
+        async (id, status, notes = "", occurredOn = null) => {
+            const updated = await logStatusChange(id, status, notes, occurredOn);
             setApplications((prev) =>
                 prev.map((a) => (a.id === id ? updated : a))
             );

@@ -8,9 +8,11 @@ import {
     Briefcase,
     AlertCircle,
     X,
+    Download,
 } from "lucide-react";
 import { useData } from "../context/DataContext";
 import { getErrorMessage } from "../lib/api";
+import { downloadCsv } from "../lib/csv";
 import { CHANNEL_LABELS, STATUS_LABELS, STATUS_ORDER } from "../types/api";
 import { StatusBadge } from "./ui/Status";
 
@@ -106,6 +108,17 @@ export const ApplicationsView = ({
                         />
                     </div>
 
+                    <button
+                        type="button"
+                        onClick={() => downloadCsv(applications)}
+                        disabled={applications.length === 0}
+                        className="btn btn-ghost shrink-0"
+                        aria-label="Export all applications as CSV"
+                        title="Export all applications as CSV"
+                    >
+                        <Download className="w-4 h-4" aria-hidden="true" />
+                        <span className="hidden sm:inline">CSV</span>
+                    </button>
                     <button type="button" onClick={onOpenAddModal} className="btn btn-primary shrink-0" aria-label="Add application">
                         <Plus className="w-4 h-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Add</span>

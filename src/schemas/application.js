@@ -1,4 +1,12 @@
 import { z } from "zod";
+import { fromDateTimeInput, isHttpUrl } from "../lib/dates";
+
+const emptyToNull = (val) => (val === "" ? null : val);
+const validDay = (val) => {
+    const [y, m, d] = val.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+};
 
 const CHANNELS = [
     "linkedin",
@@ -57,4 +65,28 @@ export const applicationSchema = z.object({
         .trim()
         .max(100, "Keep this under 100 characters"),
     notes: z.string().trim().max(4000, "Keep notes under 4000 characters"),
+    // Optional fields default to "" so older callers (and tests) that omit them still validate.
+    job_url: z
+        .string()
+        .trim()
+        .max(500, "Keep this under 500 characters")
+        .default("")
+        .refine((v) => v === "" || isHttpUrl(v), "Enter a link that starts with https://"),
+    apply_by: z
+        .string()
+        .default("")
+        .refine((v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && validDay(v)), "Enter a valid date")
+        .transform(emptyToNull),
+    interview_at: z
+        .string()
+        .default("")
+        .refine((v) => v === "" || fromDateTimeInput(v) !== null, "Enter a valid date and time")
+        .transform(fromDateTimeInput),
+    contact_name: z.string().trim().max(150, "Keep this under 150 characters").default(""),
+    contact_email: z
+        .string()
+        .trim()
+        .max(254)
+        .default("")
+        .refine((v) => v === "" || z.email().safeParse(v).success, "Enter a valid email address"),
 });
